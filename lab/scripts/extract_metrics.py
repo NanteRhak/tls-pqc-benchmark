@@ -4,11 +4,13 @@ import os
 import subprocess
 import sys
 
-if len(sys.argv) != 10:
-    print("usage: extract_metrics.py pcap keylog group delay loss run timestamp client_rc status", file=sys.stderr)
+if len(sys.argv) != 13:
+    print("usage: extract_metrics.py pcap keylog group delay loss run timestamp "
+          "client_rc status maxrss cpu_user_s cpu_sys_s", file=sys.stderr)
     sys.exit(2)
 
-pcap, keylog, group, delay, loss, run_id, timestamp, client_rc, status = sys.argv[1:]
+pcap, keylog, group, delay, loss, run_id, timestamp, client_rc, status, \
+    maxrss, cpu_user_s, cpu_sys_s = sys.argv[1:]
 
 fields = [
     "frame.time_epoch", "ip.src", "ip.dst", "tcp.stream",
@@ -19,7 +21,7 @@ cmd = ["tshark", "-r", pcap, "-T", "fields",
        "-E", f"separator={chr(9)}", "-E", "occurrence=a"]
 for field in fields:
     cmd += ["-e", field]
-if os.path.exists(keylog ) and os.path.getsize(keylog) > 0:
+if os.path.exists(keylog) and os.path.getsize(keylog) > 0:
     cmd += ["-o", f"tls.keylog_file:{keylog}"]
 
 try:
@@ -64,15 +66,28 @@ syn = time_of(lambda r: r["ip.src"] == client and truthy(r["tcp.flags.syn"]) and
 synack = time_of(lambda r: r["ip.src"] == server and truthy(r["tcp.flags.syn"]) and truthy(r["tcp.flags.ack"]))
 client_hello = time_of(lambda r: r["ip.src"] == client and "1" in r["tls.handshake.type"].split(","))
 finished = time_of(lambda r: r["ip.src"] == server and "20" in r["tls.handshake.type"].split(","))
-# Requête/réponse = premiers segments applicatifs (hors handshake) après la fin du handshake TLS.
 request = time_of(lambda r: r["ip.src"] == client and f(r, "tcp.len") > 0 and r["tls.handshake.type"] == "")
 response = time_of(lambda r: r["ip.src"] == server and f(r, "tcp.len") > 0 and r["tls.handshake.type"] == "")
 
 def ms(a, b):
     return "" if a is None or b is None else f"{(b-a)*1000:.3f}"
 
+cpu_user_ms = ""
+cpu_sys_ms = ""
+if cpu_user_s:
+    try:
+        cpu_user_ms = f"{float(cpu_user_s) * 1000:.1f}"
+    except ValueError:
+        pass
+if cpu_sys_s:
+    try:
+        cpu_sys_ms = f"{float(cpu_sys_s) * 1000:.1f}"
+    except ValueError:
+        pass
+
 out = [timestamp, run_id, group, delay, loss, status, client_rc,
        ms(syn, synack), ms(client_hello, finished), ms(finished, request),
-       ms(request, response), ms(syn, response)]
+       ms(request, response), ms(syn, response),
+       maxrss, cpu_user_ms, cpu_sys_ms]
 writer = csv.writer(sys.stdout, lineterminator="\n")
 writer.writerow(out)

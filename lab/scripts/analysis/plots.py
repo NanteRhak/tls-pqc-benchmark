@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats as sst
 
-from common import ALGOS, ALGO_LABELS, PHASES, DELAYS, valid
+from common import ALGOS, ALGO_LABELS, PHASES, DELAYS, MEM_METRIC, CPU_METRICS, valid
 
 C_ALGO = {"X25519": "#0072B2", "X25519MLKEM768": "#D55E00"}
 C_PHASE = {
@@ -239,7 +239,7 @@ def fig7_sanity(df: pd.DataFrame, out: Path) -> None:
 
 
 def fig8_dispersion(df: pd.DataFrame, out: Path) -> None:
-    """Hétéroscédasticité : écart-type vs moyenne de e2e_ms par cellule."""
+    """Hetereoscedasticite : ecart-type vs moyenne de e2e_ms par cellule."""
     v = valid(df)
     fig, ax = plt.subplots(figsize=(7.5, 4.6))
     for (algo, delay, loss), g in v.groupby(["algorithm", "egress_delay_ms", "egress_loss_pct"]):
@@ -250,10 +250,105 @@ def fig8_dispersion(df: pd.DataFrame, out: Path) -> None:
                           label=ALGO_LABELS[a], ms=7, lw=0) for a in ALGOS]
     ax.legend(handles=handles, frameon=False, loc="best")
     ax.set_xlabel("moyenne e2e_ms par cellule")
-    ax.set_ylabel("écart-type e2e_ms par cellule")
-    ax.set_title("Dispersion vs moyenne (conditions étiquetées délai/perte)")
+    ax.set_ylabel("ecart-type e2e_ms par cellule")
+    ax.set_title("Dispersion vs moyenne (conditions etiquetees delai/perte)")
     fig.tight_layout()
     _save(fig, out, "fig8_dispersion")
+
+
+def fig9_memoire(df: pd.DataFrame, out: Path) -> None:
+    """Pic RSS client (MaxRSS) par algorithme — boites a moustaches groupees par condition."""
+    v = valid(df)
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=False)
+    # Left panel: MaxRSS by algo across all conditions
+    ax = axes[0]
+    for i, algo in enumerate(ALGOS):
+        data = v[v["algorithm"] == algo][MEM_METRIC].dropna().to_numpy()
+        bp = ax.boxplot(data, positions=[i], widths=0.5, patch_artist=True,
+                        boxprops=dict(facecolor=C_ALGO[algo], alpha=0.55),
+                        medianprops=dict(color=C_ALGO[algo], linewidth=1.8),
+                        whiskerprops=dict(color=C_ALGO[algo]),
+                        capprops=dict(color=C_ALGO[algo]),
+                        flierprops=dict(marker=".", markersize=3, markerfacecolor=C_ALGO[algo], alpha=0.5))
+    ax.set_xticks(range(len(ALGOS)))
+    ax.set_xticklabels([ALGO_LABELS[a] for a in ALGOS], fontsize=8)
+    ax.set_ylabel("client_maxrss_kb (Ko)")
+    ax.set_title("Pic RSS du processus openssl s_client\n(toutes conditions)")
+    ax.grid(axis="y", alpha=0.3)
+    ax.grid(axis="x", visible=False)
+    # Right panel: MaxRSS by condition (delay x loss)
+    ax = axes[1]
+    xtick_labels = []
+    for ci, (delay, loss) in enumerate(v[["egress_delay_ms", "egress_loss_pct"]].drop_duplicates()
+                                       .sort_values(["egress_delay_ms", "egress_loss_pct"]).itertuples(index=False)):
+        sub = v[(v["egress_delay_ms"] == delay) & (v["egress_loss_pct"] == loss)]
+        for ai, algo in enumerate(ALGOS):
+            data = sub[sub["algorithm"] == algo][MEM_METRIC].dropna().to_numpy()
+            if data.size == 0:
+                continue
+            pos = ci * 2 + ai
+            bp = ax.boxplot(data, positions=[pos], widths=0.7, patch_artist=True,
+                            boxprops=dict(facecolor=C_ALGO[algo], alpha=0.55),
+                            medianprops=dict(color=C_ALGO[algo], linewidth=1.8),
+                            whiskerprops=dict(color=C_ALGO[algo]),
+                            capprops=dict(color=C_ALGO[algo]),
+                            flierprops=dict(marker=".", markersize=3, markerfacecolor=C_ALGO[algo], alpha=0.5))
+        xtick_labels.append(f"{delay}/{loss}")
+    ax.set_xticks([ci * 2 + 0.5 for ci in range(len(xtick_labels))])
+    ax.set_xticklabels(xtick_labels, fontsize=7, rotation=30, ha="right")
+    ax.set_xlabel("condition delai(ms)/perte(%)")
+    ax.set_ylabel("client_maxrss_kb (Ko)")
+    ax.set_title("Pic RSS par condition")
+    ax.grid(axis="y", alpha=0.3)
+    ax.grid(axis="x", visible=False)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=C_ALGO[a], alpha=0.55, label=ALGO_LABELS[a]) for a in ALGOS]
+    fig.legend(handles=handles, loc="upper center", ncol=2, frameon=False,
+               bbox_to_anchor=(0.5, 1.02))
+    fig.suptitle("Consommation memoire cote client (pic RSS)", fontsize=11, y=1.04)
+    fig.subplots_adjust(top=0.88, wspace=0.35)
+    _save(fig, out, "fig9_memoire")
+
+
+def fig10_delta_memoire(df: pd.DataFrame, tests: pd.DataFrame, out: Path) -> None:
+    """Delta apparie hybride - classique sur client_maxrss_kb, IC95, par condition."""
+    v = valid(df)
+    t_mem = tests[tests["metric"] == MEM_METRIC] if "metric" in tests.columns else pd.DataFrame()
+    sig_map = {}
+    if len(t_mem):
+        sig_map = dict(zip(
+            t_mem[["egress_delay_ms", "egress_loss_pct"]].itertuples(index=False),
+            t_mem["p_t_fdr"] < 0.05 if "p_t_fdr" in t_mem.columns else [False] * len(t_mem)))
+    rows = []
+    for _, (delay, loss) in v[["egress_delay_ms", "egress_loss_pct"]].drop_duplicates().iterrows():
+        sub = v[(v["egress_delay_ms"] == delay) & (v["egress_loss_pct"] == loss)]
+        p = sub.pivot_table(index="run_id", columns="algorithm", values=MEM_METRIC, aggfunc="first")
+        if "X25519" not in p.columns or "X25519MLKEM768" not in p.columns:
+            continue
+        d = p["X25519MLKEM768"] - p["X25519"]
+        d = d.dropna().to_numpy()
+        if d.size:
+            m, sd = d.mean(), d.std(ddof=1)
+            lo, hi = sst.t.interval(0.95, len(d) - 1, loc=m, scale=sd / np.sqrt(len(d)))
+            rows.append(((delay, loss), f"{delay}/{loss}", m, lo, hi))
+    if not rows:
+        print("[plots] fig10: aucune donnee pour delta memoire")
+        return
+    x = [r[1] for r in rows]
+    y = [r[2] for r in rows]
+    err = np.array([(r[2] - r[3], r[4] - r[2]) for r in rows]).T
+    colors = ["#D55E00" if sig_map.get(r[0], False) else "#BBBBBB" for r in rows]
+    fig, ax = plt.subplots(figsize=(11, 4.4))
+    ax.errorbar(x, y, yerr=err, fmt="none", ecolor="#444444", capsize=3, zorder=1)
+    ax.scatter(x, y, c=colors, s=45, zorder=2, edgecolor="#222222", linewidth=0.5)
+    ax.axhline(0, color="#333333", lw=1)
+    ax.set_xlabel("condition delai(ms)/perte(%)")
+    ax.set_ylabel("Delta client_maxrss_kb (hybride - classique)")
+    ax.set_title("Difference appariee de memoire client, moyenne +/- IC95 %", fontsize=10)
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(color="#D55E00", label="significatif (FDR)"),
+                       Patch(color="#BBBBBB", label="non significatif")], frameon=False, loc="best")
+    fig.tight_layout()
+    _save(fig, out, "fig10_delta_memoire")
 
 
 def run(df: pd.DataFrame, tests: pd.DataFrame, out: Path) -> None:
@@ -266,3 +361,8 @@ def run(df: pd.DataFrame, tests: pd.DataFrame, out: Path) -> None:
     fig6_ecdf(df, out)
     fig7_sanity(df, out)
     fig8_dispersion(df, out)
+    if MEM_METRIC in df.columns:
+        fig9_memoire(df, out)
+        fig10_delta_memoire(df, tests, out)
+    else:
+        print("[plots] metriques ressource absentes, fig9/fig10 ignorees")

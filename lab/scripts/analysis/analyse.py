@@ -1,4 +1,4 @@
-"""Point d'entrée du pipeline d'analyse (stats puis figures) en conteneur."""
+"""Point d'entree du pipeline d'analyse (stats puis figures) en conteneur."""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from common import load_csv, valid
+from common import load_csv, valid, MEM_METRIC, CPU_METRICS, RESOURCE_METRICS
 import stats as stats_mod
 import plots as plots_mod
 
@@ -41,15 +41,29 @@ def write_report(df: pd.DataFrame, out: Path) -> None:
     tests = pd.read_csv(out / "tests_appariees.csv")
     t_e2e = tests[tests["metric"] == "e2e_ms"].copy()
     t_tls = tests[tests["metric"] == "tls_handshake_ms"].copy()
+    t_mem = tests[tests["metric"] == MEM_METRIC].copy() if MEM_METRIC in tests["metric"].values \
+        else pd.DataFrame()
+    has_res = MEM_METRIC in df.columns
 
     def fmt(d, l, metric, col):
-        row = t_e2e[(t_e2e["egress_delay_ms"] == d) & (t_e2e["egress_loss_pct"] == l)] if metric == "e2e" \
-            else t_tls[(t_tls["egress_delay_ms"] == d) & (t_tls["egress_loss_pct"] == l)]
+        src = {"e2e": t_e2e, "tls": t_tls}.get(metric, t_e2e)
+        row = src[(src["egress_delay_ms"] == d) & (src["egress_loss_pct"] == l)]
         if not len(row):
             return "-"
         r = row.iloc[0]
         star = "*" if r.get("p_t_fdr", 1) < 0.05 else ""
-        return f"{r['mean_delta_ms']:.2f} ms ({r['cohen_d']:+.2f}){star}"
+        return f"{r['mean_delta']:.2f} ms ({r['cohen_d']:+.2f}){star}"
+
+    def fmt_res(metric):
+        """Formate le delta memoire pour 0/0."""
+        if not len(t_mem) or metric not in t_mem.columns:
+            return "-"
+        row = t_mem[(t_mem["egress_delay_ms"] == 0) & (t_mem["egress_loss_pct"] == 0)]
+        if not len(row):
+            row = t_mem.head(1)
+        r = row.iloc[0]
+        star = "*" if r.get("p_t_fdr", 1) < 0.05 else ""
+        return f"{r['mean_delta']:.1f} Ko ({r['cohen_d']:+.2f}){star}"
 
     v = valid(df)
     body = f"""# Analyse statistique - benchmark TLS 1.3
@@ -57,15 +71,15 @@ def write_report(df: pd.DataFrame, out: Path) -> None:
 | Colonne          | Valeur |
 |---|---|
 | Communication | X25519 vs X25519MLKEM768 (TLS 1.3, OpenSSL 3.5.8 natif) |
-| Échantillon | {len(v)} runs valides sur {len(df)} ({len(df)-len(v)} rejetés) |
-| Plan | 2 algos × 12 conditions × 30 répétitions |
+| Echantillon | {len(v)} runs valides sur {len(df)} ({len(df)-len(v)} rejetes) |
+| Plan | 2 algos x 12 conditions x 30 repetitions |
 | Fichier | `raw_data/benchmark_results_verified.csv` |
 
-## Deltas appariés (hybride − classique)
+## Deltas apparies (hybride - classique)
 
-Δ moyenne sur `e2e_ms` (cohen d), `*` = significatif après FDR :
+Delta moyenne sur `e2e_ms` (cohen d), `*` = significatif apres FDR :
 
-| Condition | Δ e2e_ms | Δ tls_handshake_ms |
+| Condition | Delta e2e_ms | Delta tls_handshake_ms |
 |---|---|---|
 | 0/0   | {fmt(0, 0, "e2e", "")}  | {fmt(0, 0, "tls", "")} |
 | 20/0  | {fmt(20, 0, "e2e", "")} | {fmt(20, 0, "tls", "")} |
@@ -73,24 +87,42 @@ def write_report(df: pd.DataFrame, out: Path) -> None:
 | 100/0 | {fmt(100, 0, "e2e", "")}| {fmt(100, 0, "tls", "")} |
 | 100/10| {fmt(100, 10, "e2e", "")}| {fmt(100, 10, "tls", "")} |
 
-Détail complet : `tests_appariees.csv` (t, Wilcoxon, FDR, Bonferroni, d de Cohen) et
-`regressions.txt` (OLS : modèle délai à perte=0, modèle perte à délai=100).
+Detail complet : `tests_appariees.csv` (t, Wilcoxon, FDR, Bonferroni, d de Cohen) et
+`regressions.txt` (OLS : modele delay a perte=0, modele perte a delay=100).
+
+## Metriques de ressource (memoire et CPU client)
+
+Delta apparie (hybride - classique) sur le pic RSS du processus `openssl s_client` :
+
+| Condition | Delta client_maxrss_kb |
+|---|---|
+| 0/0 | {fmt_res(MEM_METRIC)} |
+
+Interpretation : le processus s_client execute la negociation TLS 1.3 (y compris le
+partage de cles X25519 ou ML-KEM-768 hybride). Le pic RSS reflete l'allocation
+maximale du processus pendant cette negociation. Le delta (hybride - classique)
+quantifie le surcout memoire du schema post-quantique.
+
+Detail complet : `resume_ressources.csv` (resume agreg par algo) et
+`tests_appariees.csv` (tests apparies, FDR).
 
 ## Index des figures
 
-1. `fig1_violin_e2e` — distribution de e2e_ms par algorithme, délai en panneaux, perte en abscisse.
-2. `fig2_delta_apparie` — différence appariée hybride − classique (± IC95), significativité FDR.
-3. `fig3_delai_e2e` — e2e_ms vs délai (perte 0) avec référence théorique 2D + c.
-4. `fig4_perte_e2e` — e2e_ms vs perte à délai 100 et 50 ms.
-5. `fig5_phases` — répartition temporelle par phase (TCP, TLS, requête, réponse).
-6. `fig6_ecdf_tls_handshake` — ECDF de la durée du handshake (signature crypto) à 0/0.
-7. `fig7_sanity` — étalonnage : tls_to_app ≈ D et e2e ≈ 2D.
-8. `fig8_dispersion` — dispersion vs moyenne par condition (hétéroscédasticité).
+1. `fig1_violin_e2e` — distribution de e2e_ms par algorithme, delai en panneaux, perte en abscisse.
+2. `fig2_delta_apparie` — difference appariee hybride - classique (+/- IC95), significativite FDR.
+3. `fig3_delai_e2e` — e2e_ms vs delai (perte 0) avec reference theorique 2D + c.
+4. `fig4_perte_e2e` — e2e_ms vs perte a delay 100 et 50 ms.
+5. `fig5_phases` — repartition temporelle par phase (TCP, TLS, requete, reponse).
+6. `fig6_ecdf_tls_handshake` — ECDF de la duree du handshake (signature crypto) a 0/0.
+7. `fig7_sanity` — etalonnage : tls_to_app = D et e2e = 2D.
+8. `fig8_dispersion` — dispersion vs moyenne par condition (heteroscedasticite).
+9. `fig9_memoire` — pic RSS client par algo et par condition (boites a moustaches).
+10. `fig10_delta_memoire` — delta apparie memoire client hybride - classique (+/- IC95).
 
-## Reproductibilité
+## Reproductibilite
 
 `environ.txt` (versions Python + pip freeze). Image : `localhost/lab-analysis:latest`,
-script : `run_analysis.sh`, données figées : `raw_data/benchmark_results_verified.csv`.
+script : `run_analysis.sh`, donnees figees : `raw_data/benchmark_results_verified.csv`.
 """
     (out / "analyse.md").write_text(body, encoding="utf-8")
     print("[analyse] analyse.md ecrit")
@@ -101,7 +133,7 @@ def main() -> int:
     ap.add_argument("--data", default="/data/benchmark_results.csv")
     ap.add_argument("--out", default="/out")
     ap.add_argument("--subset", type=int, default=0,
-                    help="1 = ne traiter que la cellule 0/0 (développement rapide)")
+                    help="1 = ne traiter que la cellule 0/0 (developpement rapide)")
     ap.add_argument("--check", action="store_true", help="affiche les versions et sort")
     ap.add_argument("--only-stats", action="store_true")
     ap.add_argument("--only-plots", action="store_true")
@@ -132,7 +164,7 @@ def main() -> int:
     if not (args.only_stats or args.only_plots):
         write_report(df, out)
 
-    print("[analyse] pipeline terminé")
+    print("[analyse] pipeline termine")
     return 0
 
 

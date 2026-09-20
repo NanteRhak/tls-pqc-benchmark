@@ -1,4 +1,4 @@
-"""Tests statistiques et modèles OLS pour le benchmark TLS 1.3."""
+"""Tests statistiques et modeles OLS pour le benchmark TLS 1.3."""
 from __future__ import annotations
 
 import io
@@ -10,17 +10,23 @@ from scipy import stats as sst
 from statsmodels.formula.api import ols
 from statsmodels.stats.multitest import multipletests
 
-from common import ALGOS, PHASES, conditions, merge_by_run, paired_cohens_d, summary, valid
+from common import (ALGOS, PHASES, MEM_METRIC, CPU_METRICS, RESOURCE_METRICS,
+                    conditions, merge_by_run, paired_cohens_d, summary, valid)
+
+
+def _has_resource(df):
+    return all(c in df.columns for c in RESOURCE_METRICS)
 
 
 def build_resume(df: pd.DataFrame, out: Path) -> None:
-    """Résumé par (algo, delay, loss) pour e2e_ms et tls_handshake_ms."""
+    """Resume par (algo, delay, loss) pour e2e_ms, tls_handshake_ms et ressources."""
     rows = []
     v = valid(df)
+    has_res = _has_resource(df)
     for (algo, delay, loss), g in v.groupby(["algorithm", "egress_delay_ms", "egress_loss_pct"]):
         e2e = summary(g["e2e_ms"])
         tls = summary(g["tls_handshake_ms"])
-        rows.append({
+        row = {
             "algorithm": algo, "egress_delay_ms": delay, "egress_loss_pct": loss,
             "n": int(e2e["n"]),
             "e2e_mean_ms": e2e["mean"], "e2e_median_ms": e2e["median"],
@@ -29,20 +35,63 @@ def build_resume(df: pd.DataFrame, out: Path) -> None:
             "e2e_iqr_ms": e2e["iqr"],
             "tls_handshake_mean_ms": tls["mean"], "tls_handshake_median_ms": tls["median"],
             "tls_handshake_std_ms": tls["std"],
-        })
+        }
+        if has_res:
+            mem = summary(g[MEM_METRIC])
+            row["mem_mean_kb"] = mem["mean"]
+            row["mem_median_kb"] = mem["median"]
+            row["mem_std_kb"] = mem["std"]
+            for cpu_m in CPU_METRICS:
+                cs = summary(g[cpu_m])
+                row[f"{cpu_m}_mean"] = cs["mean"]
+                row[f"{cpu_m}_median"] = cs["median"]
+        rows.append(row)
     pd.DataFrame(rows).sort_values(
         ["egress_delay_ms", "egress_loss_pct", "algorithm"]
     ).to_csv(out / "resume_conditions.csv", index=False)
     print(f"[stats] resume_conditions.csv ecrit ({len(rows)} lignes)")
 
 
-def build_paired_tests(df: pd.DataFrame, out: Path) -> None:
-    """Tests appariés hybride - classique sur e2e_ms et tls_handshake_ms."""
+def build_resource_resume(df: pd.DataFrame, out: Path) -> None:
+    """Resume agrege par algorithme : metriques ressource (memoire, CPU)."""
+    if not _has_resource(df):
+        print("[stats] metriques ressource absentes, resume_ressources.csv ignore")
+        return
     rows = []
+    v = valid(df)
+    for algo, g in v.groupby("algorithm"):
+        mem = summary(g[MEM_METRIC])
+        row = {
+            "algorithm": algo,
+            "n_runs": int(mem["n"]),
+            "mem_mean_kb": mem["mean"], "mem_median_kb": mem["median"],
+            "mem_std_kb": mem["std"], "mem_se_kb": mem["se"],
+            "mem_ci95_lo_kb": mem["ci95_lo"], "mem_ci95_hi_kb": mem["ci95_hi"],
+        }
+        for cpu_m in CPU_METRICS:
+            cs = summary(g[cpu_m])
+            row[f"{cpu_m}_mean"] = cs["mean"]
+            row[f"{cpu_m}_median"] = cs["median"]
+            row[f"{cpu_m}_std"] = cs["std"]
+            row[f"{cpu_m}_ci95_lo"] = cs["ci95_lo"]
+            row[f"{cpu_m}_ci95_hi"] = cs["ci95_hi"]
+        rows.append(row)
+    pd.DataFrame(rows).to_csv(out / "resume_ressources.csv", index=False)
+    print(f"[stats] resume_ressources.csv ecrit ({len(rows)} lignes)")
+
+
+def build_paired_tests(df: pd.DataFrame, out: Path) -> None:
+    """Tests apparies hybride - classique sur e2e_ms, tls_handshake_ms et metriques ressource."""
+    rows = []
+    all_metrics = ["e2e_ms", "tls_handshake_ms"]
+    if _has_resource(df):
+        all_metrics += RESOURCE_METRICS
     for _, (delay, loss) in conditions(df).iterrows():
-        for metric in ["e2e_ms", "tls_handshake_ms"]:
+        for metric in all_metrics:
             a = valid(df[(df["egress_delay_ms"] == delay) & (df["egress_loss_pct"] == loss)])
             p = a.pivot_table(index="run_id", columns="algorithm", values=metric, aggfunc="first")
+            if "X25519" not in p.columns or "X25519MLKEM768" not in p.columns:
+                continue
             sub = p[["X25519", "X25519MLKEM768"]].dropna()
             if len(sub) < 3:
                 continue
@@ -52,9 +101,9 @@ def build_paired_tests(df: pd.DataFrame, out: Path) -> None:
             rows.append({
                 "egress_delay_ms": delay, "egress_loss_pct": loss, "metric": metric,
                 "n_paires": int(len(sub)),
-                "mean_delta_ms": float(np.mean(delta)),
-                "median_delta_ms": float(np.median(delta)),
-                "std_delta_ms": float(np.std(delta, ddof=1)),
+                "mean_delta": float(np.mean(delta)),
+                "median_delta": float(np.median(delta)),
+                "std_delta": float(np.std(delta, ddof=1)),
                 "t_stat": float(t_stat), "p_t": float(p_val),
                 "wilcoxon_stat": float(w_stat), "p_wilcoxon": float(w_pval),
                 "cohen_d": paired_cohens_d(sub["X25519MLKEM768"], sub["X25519"]),
@@ -69,7 +118,7 @@ def build_paired_tests(df: pd.DataFrame, out: Path) -> None:
 
 
 def build_regressions(df: pd.DataFrame, out: Path) -> None:
-    """Deux modèles OLS design-aware, résultats en texte."""
+    """Deux modeles OLS design-aware, resultats en texte."""
     v = valid(df)
     buf = io.StringIO()
     buf.write("Benchmark TLS 1.3 - Regressions OLS (e2e_ms)\n")
@@ -109,6 +158,7 @@ def phase_decomposition(df: pd.DataFrame, out: Path) -> None:
 
 def run(df: pd.DataFrame, out: Path) -> None:
     build_resume(df, out)
+    build_resource_resume(df, out)
     build_paired_tests(df, out)
     build_regressions(df, out)
     phase_decomposition(df, out)

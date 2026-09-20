@@ -14,6 +14,10 @@ PHASES = ["tcp_handshake_ms", "tls_handshake_ms", "tls_to_app_ms", "app_response
 DELAYS = [0, 20, 50, 100]
 LOSSES = [0, 1, 2, 5, 10]
 
+MEM_METRIC = "client_maxrss_kb"
+CPU_METRICS = ["client_cpu_user_ms", "client_cpu_sys_ms"]
+RESOURCE_METRICS = [MEM_METRIC] + CPU_METRICS
+
 
 def load_csv(path: str | Path) -> pd.DataFrame:
     df = pd.read_csv(
@@ -30,6 +34,9 @@ def load_csv(path: str | Path) -> pd.DataFrame:
     )
     for c in PHASES + ["e2e_ms"]:
         df[c] = pd.to_numeric(df[c], errors="coerce")
+    for c in RESOURCE_METRICS:
+        if c in df.columns:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
     df["algorithm"] = df["algorithm"].astype(str)
     df["status"] = df["status"].astype(str)
     return df
