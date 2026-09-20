@@ -1,0 +1,6 @@
+draft/
+lab/raw_data/
+lab/certs/*.key
+lab/certs/*.crt
+lab/certs/*.srl
+lab/scripts/__pycache__/
