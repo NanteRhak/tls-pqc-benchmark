@@ -55,11 +55,15 @@ Chaque connexion produit aussi, dans `raw_data/` :
 | Fichier | Rôle |
 |---|---|
 | `Dockerfile` | Image Alpine Edge (bash, OpenSSL 3.5, tshark, tcpdump, tc, python3, nc). Installe les paquets avec tentative réseau. |
+| `Dockerfile.analysis` | Image Python 3.12-slim (numpy, scipy, matplotlib, pandas, statsmodels) pour l'analyse statistique. |
+| `requirements-analysis.txt` | Versions épinglées de la pile d'analyse. |
 | `podman-compose.yml` | Définit le réseau et les deux conteneurs (IPs fixes, capabilities, volumes). |
 | `run.sh` | Point d'entrée : **build unique**, démarre la pile, attend le serveur, lance le benchmark, affiche le chemin du CSV. |
+| `run_analysis.sh` | Point d'entrée de l'analyse : build image (si absente), `podman run` one-shot avec montages → `analysis_out/`. |
 | `certs/setup_certs.sh` | Génère une CA et un certificat serveur (RSA 2048, SAN `tls-server`) si absents. |
 | `scripts/run_benchmark.sh` | Boucle de mesure : netem → capture → `openssl s_client` → extraction des métriques. |
 | `scripts/extract_metrics.py` | Extrait les chronométrages du pcap (avec clé TLS) et écrit une ligne CSV. |
+| `scripts/analysis/*.py` | Pipeline d'analyse : `common.py` (chargement/helpers), `stats.py` (tests appariés, OLS), `plots.py` (8 figures), `analyse.py` (CLI). |
 
 ---
 
@@ -99,7 +103,38 @@ La pile est arrêtée proprement à la fin (trap `cleanup`).
 
 ---
 
-## 6. Format du CSV
+## 6. Analyse statistique (conteneurisé)
+
+L'analyse (statistiques + figures Matplotlib) s'exécute dans son **propre conteneur**
+(`localhost/lab-analysis`), indépendant de la pile de mesure. Aucune dépendance Python hôte.
+
+```bash
+./run_analysis.sh            # build image (si absente) + pipeline complet
+./run_analysis.sh --build    # reconstruit l'image (dépendances épinglées)
+./run_analysis.sh --check    # affiche les versions de la pile embarquée
+./run_analysis.sh -- --subset 1     # développement : cellule 0/0 seulement
+./run_analysis.sh -- --only-plots   # refait uniquement les figures
+```
+
+Montages : `raw_data:/data:ro,z`, `scripts/analysis:/analysis:ro,z`, `analysis_out:/out:z`.
+
+Production (`analysis_out/`) :
+
+| Livrable | Contenu |
+|---|---|
+| `resume_conditions.csv` | descriptif par condition (n, moyenne, médiane, sd, SE, IC95, IQR) |
+| `tests_appariees.csv` | Δ hybride − classique apparié : t, Wilcoxon, FDR/Bonferroni, d de Cohen |
+| `regressions.txt` | OLS : délai à perte=0 ; perte à délai=100 |
+| `phases_decomp.csv` | moyennes par phase (TCP, TLS, requête, réponse) |
+| `figures/fign_*.png|pdf` | 8 figures (300 dpi, palette déficients-couleurs, labels FR) |
+| `analyse.md` | synthèse rédigée (méthodo, Δ clés, index des figures) |
+| `environ.txt` | versions Python + `pip freeze` (reproductibilité) |
+
+Données d'entrée figées : `raw_data/benchmark_results_verified.csv` (copie + SHA256 après chaque run).
+
+---
+
+## 7. Format du CSV
 
 ```text
 timestamp,run_id,algorithm,egress_delay_ms,egress_loss_pct,status,client_exit,
@@ -122,7 +157,7 @@ tcp_handshake_ms,tls_handshake_ms,tls_to_app_ms,app_response_ms,e2e_ms
 
 ---
 
-## 7. Reproducibilité et limites
+## 8. Reproducibilité et limites
 
 - Les mesures sont extraites de la **capture réseau** côté client : elles reflètent le point de
   vue du client (les timestamps `netem` y sont inclus).
@@ -135,7 +170,7 @@ tcp_handshake_ms,tls_handshake_ms,tls_to_app_ms,app_response_ms,e2e_ms
 
 ---
 
-## 8. Dépannage
+## 9. Dépannage
 
 | Symptôme | Cause / correctif |
 |---|---|
@@ -147,7 +182,7 @@ tcp_handshake_ms,tls_handshake_ms,tls_to_app_ms,app_response_ms,e2e_ms
 
 ---
 
-## 9. Nettoyage
+## 10. Nettoyage
 
 Le script arrête la pile automatiquement. Pour tout effacer :
 

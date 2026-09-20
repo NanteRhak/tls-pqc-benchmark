@@ -1,6 +1,7 @@
 draft/
 lab/raw_data/
+lab/analysis_out/
 lab/certs/*.key
 lab/certs/*.crt
 lab/certs/*.srl
-lab/scripts/__pycache__/
+lab/scripts/**/__pycache__/
