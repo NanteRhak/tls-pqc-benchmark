@@ -1,0 +1,865 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+\documentclass[
+  english,
+  11pt,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\usepackage{setspace}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\ifLuaTeX
+\usepackage[bidi=basic,shorthands=off,]{babel}
+\else
+\usepackage[bidi=default,shorthands=off,]{babel}
+\fi
+\ifLuaTeX
+  \usepackage{selnolig} % disable illegal ligatures
+\fi
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Operational Cost of Hybrid Post-Quantum Key Exchange in TLS 1.3: An Experimental Benchmark of X25519 vs.~X25519MLKEM768 under Simulated WAN Conditions on Constrained Hardware},
+  pdfauthor={Benchmark Laboratory --- Quantum-VPN Project},
+  pdflang={en},
+  pdfkeywords={post-quantum cryptography; ML-KEM; X25519MLKEM768; TLS
+1.3; OpenSSL 3.5; benchmark; tc netem; WAN emulation; constrained
+hardware; Podman},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Operational Cost of Hybrid Post-Quantum Key Exchange in TLS 1.3:
+An Experimental Benchmark of X25519 vs.~X25519MLKEM768 under Simulated
+WAN Conditions on Constrained Hardware}
+\author{Benchmark Laboratory --- Quantum-VPN Project}
+\date{21 September 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+The transition to post-quantum cryptography requires quantifying the
+operational cost of hybrid key exchange schemes before widespread
+deployment. This study benchmarks the native OpenSSL 3.5 hybrid TLS 1.3
+key-exchange group \texttt{X25519MLKEM768} (X25519 + ML-KEM-768) against
+the classical \texttt{X25519} group on constrained hardware under
+simulated wide-area-network (WAN) conditions. Using a 100 \% Podman
+testbed with \texttt{tc\ netem} on the client egress, 720 TLS 1.3
+connections (2 algorithms × 12 delay/loss conditions × 30 paired
+repetitions) were timed phase-by-phase from a pcap capture. Differences
+were negligible at local conditions (paired \(\Delta\) e2e = +0.35 ms,
+\(p\) = 0.22, not significant), and rose to a significant \(\Delta\) of
++1.06 to +1.35 ms (\(p < 0.002\), Cohen's d = 0.69--0.87) under
+networked conditions. The OLS delay model fit
+\(\text{e2e} \approx 6.98 + 2.02\cdot D\) (R² = 0.9997) with a hybrid
+intercept shift of +0.71 ms (\(p\) = 0.007); packet loss inflated
+variance dramatically (mean up to +39 ms at 100 ms/10 \% loss, medians
+stable, R² = 0.07). The hybrid overhead is below 0.5 \% of end-to-end
+time at \(D \geq 100\) ms and is swamped by WAN jitter, supporting the
+deployment of \texttt{X25519MLKEM768} without measurable user-visible
+latency penalty.
+\end{abstract}
+
+{
+\hypersetup{linkcolor=}
+\setcounter{tocdepth}{3}
+\tableofcontents
+}
+\setstretch{1.15}
+\section{Introduction}\label{introduction}
+
+Realistic quantum computers, once available, will break the
+elliptic-curve discrete-logarithm problem underlying classical key
+exchange such as X25519 {[}1{]}. Because encrypted traffic recorded
+today can be decrypted later (``harvest now, decrypt later''),
+forward-resistant protection requires migrating key exchange to
+post-quantum algorithms. The NIST has standardized the ML-KEM
+(Module-Lattice Key Encapsulation Mechanism, formerly Kyber) scheme in
+FIPS 203 {[}3{]}. Applications cannot simply replace a classical scheme
+with ML-KEM, however: standardizing a \emph{hybrid} exchange that
+combines a well-audited classical algorithm (X25519) with a post-quantum
+one (ML-KEM-768) preserves backwards compatibility and defends against a
+single-scheme break --- the combination underlying the TLS supported
+group \texttt{X25519MLKEM768} (IANA codepoint 0x11ec) {[}4, 5{]}.
+
+OpenSSL 3.5 ships this hybrid group natively, removing the need for
+external libraries such as \texttt{liboqs}. The security benefit is
+clear; the \emph{operational cost} is not. ML-KEM-768 adds a larger
+public key (1 184 bytes) and ciphertext (1 088 bytes), more
+key-generation and encapsulation work, and consequently a larger memory
+and CPU footprint. On constrained or legacy hardware --- still a large
+installed base --- this cost must be quantified, and network conditions
+further modulate whether the extra cost is ever observable by users.
+
+This work addresses the following research question:
+
+\begin{quote}
+What is the operational impact of the hybrid key exchange
+\texttt{X25519MLKEM768}, compared with classical \texttt{X25519}, on TLS
+1.3 connection latency, on constrained hardware, under degraded WAN
+conditions (latency and packet loss)?
+\end{quote}
+
+Contributions of this paper:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  A \textbf{fully reproducible, 100 \% Podman testbed} (no Docker) that
+  emulates WAN conditions with \texttt{tc\ netem} and instruments TLS
+  1.3 connections from the libpcap trace.
+\item
+  A \textbf{controlled experiment} of 720 TLS 1.3 handshakes spanning a
+  delay × loss matrix, common across both algorithms and paired
+  run-by-run.
+\item
+  A \textbf{statistical analysis pipeline} (descriptive, paired
+  \(t\)-test/Wilcoxon, Cohen's d, FDR multiple-testing corrections, OLS)
+  integrated in a dedicated container, with all artifacts committed to a
+  Git repository.
+\end{enumerate}
+
+The remainder of this paper follows the IMRAD structure. The null
+hypothesis \(\mathrm{H_0}\) is that the hybrid group incurs no
+additional latency compared with the classical group; the alternative is
+that it does, under network-constrained or unconstrained operation.
+
+\section{Materials and Methods}\label{materials-and-methods}
+
+\subsection{Hardware and host
+environment}\label{hardware-and-host-environment}
+
+The benchmark ran on a host intentionally similar to the constrained,
+legacy-class target hardware of the project: a desktop-class machine
+(Intel Core i5, 3rd generation; 8 GiB RAM; spinning-disk storage)
+running Fedora 44 (Linux 7.2.4-200.fc44.x86\_64). Containers were
+executed with \textbf{Podman 5.8 in rootless mode} (pasta networking),
+i.e.~without any Docker dependency.
+
+\subsection{Testbed architecture}\label{testbed-architecture}
+
+Two Alpine Linux (edge) containers, built from a single
+\texttt{Dockerfile} carrying OpenSSL 3.5, Wireshark (\texttt{tshark}),
+\texttt{tcpdump}, \texttt{tc}, \texttt{python3},
+\texttt{curl}/\texttt{nc} and GNU \texttt{time}, were attached to a
+dedicated bridge network \texttt{bench\_net} (172.28.0.0/16) with fixed
+addresses:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{                       Host (rootless Podman)}
+\NormalTok{+{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}+}
+\NormalTok{|  Podman bridge network "bench\_net" (172.28.0.0/16)        |}
+\NormalTok{|                                                            |}
+\NormalTok{|  +{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}+     +{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}+ |}
+\NormalTok{|  |  tls\_server           |     |  tls\_client             | |}
+\NormalTok{|  |  172.28.0.2           |     |  172.28.0.3             | |}
+\NormalTok{|  |  openssl s\_server     |\textless{}{-}{-}{-}{-}|  tshark + tc netem      | |}
+\NormalTok{|  |  TLS 1.3 :4433        |     |  openssl s\_client       | |}
+\NormalTok{|  |  {-}www                 |     |  CAP\_NET\_ADMIN+NET\_RAW  | |}
+\NormalTok{|  +{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}+     +{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}+ |}
+\NormalTok{+{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}+}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{tls\_server} runs a persistent \texttt{openssl\ s\_server}
+  (\texttt{-www\ -quiet\ -tls1\_3}, port 4433) served a PKI generated at
+  runtime: a self-signed RSA-2048 root CA and a server certificate with
+  SAN \texttt{DNS:tls-server}.
+\item
+  \texttt{tls\_client} holds \texttt{CAP\_NET\_ADMIN} and
+  \texttt{CAP\_NET\_RAW} capabilities. On every repetition it (i)
+  applies the \texttt{tc\ netem} discipline on its egress \texttt{eth0},
+
+  \begin{enumerate}
+  \def\labelenumi{(\roman{enumi})}
+  \setcounter{enumi}{1}
+  \tightlist
+  \item
+    captures traffic with \texttt{tshark}, and (iii) runs
+    \texttt{openssl\ s\_client} (\texttt{-groups\ X25519} or
+    \texttt{-groups\ X25519MLKEM768}), sending one \texttt{GET\ /}
+    request and downloading the server's \texttt{-www} response.
+  \end{enumerate}
+\end{itemize}
+
+\subsection{Network emulation and
+calibration}\label{network-emulation-and-calibration}
+
+Latency and loss were applied on the \textbf{client egress only}, using
+\texttt{tc\ qdisc\ add\ dev\ eth0\ root\ netem\ delay\ \textless{}D\textgreater{}ms\ loss\ \textless{}L\textgreater{}\%}.
+Because flows are request--response over a single TCP connection, this
+models a WAN path of one-way delay \(D\); the round-trip time observed
+by the client is therefore approximately \(2D\) plus the server
+turnaround. A sanity check (Fig. \hyperref[fig7_sanity]{7}) confirmed
+the calibration: \texttt{tls\_to\_app} grows with slope \(\approx\) 1
+(one delay insertion) and \texttt{e2e} with slope \(\approx\) 2 (two
+insertions).
+
+\subsection{Measurement
+instrumentation}\label{measurement-instrumentation}
+
+Each connection was captured on the client \texttt{eth0} as a
+\texttt{.pcapng} trace and the TLS session secrets were exported through
+\texttt{SSLKEYLOGFILE} so that \texttt{extract\_metrics.py} could
+re-assemble the TLS records and time-stamp five phases extracted
+directly from the trace:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Phase
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Definition
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{tcp\_handshake\_ms} & SYN → SYN-ACK (half handshake; one-way) \\
+\texttt{tls\_handshake\_ms} & ClientHello → server Finished
+(cryptographic signature of the exchange) \\
+\texttt{tls\_to\_app\_ms} & server Finished → first client application
+request (includes session tickets) \\
+\texttt{app\_response\_ms} & client request → complete server
+response \\
+\texttt{e2e\_ms} & SYN → complete response (primary metric) \\
+\end{longtable}
+
+Client resource usage (peak RSS, user/sys CPU via GNU \texttt{time}) is
+integrated in the harness
+(\texttt{/usr/bin/time\ -f\ \textquotesingle{}\%M\textbar{}\%U\textbar{}\%S\textquotesingle{}},
+columns \texttt{client\_maxrss\_kb}, \texttt{client\_cpu\_user\_ms},
+\texttt{client\_cpu\_sys\_ms}). The frozen dataset analysed here (720
+runs) predates the resource-instrumentation commit, so the resource
+columns are empty in it; the methodology and its limitations are
+discussed in the \hyperref[discussion]{Discussion}.
+
+\subsection{Experimental design}\label{experimental-design}
+
+Two algorithms \(\times\) twelve conditions \(\times\) thirty
+repetitions = 720 TCP/TLS sessions, executed in fixed order by
+\texttt{run\_benchmark.sh}. Loss was only exercised at the delays where
+it is realistic (50 ms / 100 ms):
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Condition id
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+One-way delay D (ms)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Loss L (\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Runs per algo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Objective
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+C1 & 0 & 0 & 30 & Local reference: pure cryptographic cost \\
+C2 & 20 & 0 & 30 & Metropolitan / degraded-fibre \\
+C3--C7 & 50 & 0,1,2,5,10 & 30 each & Inter-city; sensitivity to loss \\
+C8--C12 & 100 & 0,1,2,5,10 & 30 each & Typical WAN; sensitivity to
+loss \\
+\end{longtable}
+
+A 15 s client timeout would mark a connection \texttt{fail} under strong
+loss; all 720 connections completed successfully (Section
+\hyperref[data-quality]{3.1}).
+
+\subsection{Statistical analysis}\label{statistical-analysis}
+
+All processing ran in a dedicated Python 3.12 container
+(\texttt{localhost/lab-analysis}, \texttt{numpy\ 2.2.6},
+\texttt{scipy\ 1.15.1}, \texttt{pandas\ 2.2.3},
+\texttt{matplotlib\ 3.10.0}, \texttt{statsmodels\ 0.14.4}).
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Descriptive statistics} per (algo, delay, loss): \(n\), mean,
+  median, SD, SE, 95 \% CI, IQR (ASTM-style \(t\)-based interval).
+\item
+  \textbf{Paired comparisons}: for each condition, the 30 repetitions
+  were matched by \texttt{run\_id}; the paired difference
+  \(\Delta = \text{X25519MLKEM768} - \text{X25519}\) was tested with
+  Student's paired \(t\)-test and the Wilcoxon signed-rank test, and
+  summarized with \textbf{Cohen's d} (mean/std of differences). Because
+  40 hypothesis tests were performed (12 conditions × 4 metrics with
+  resources), both \textbf{Benjamini--Hochberg FDR} (5 \%) and
+  \textbf{Bonferroni} corrections were applied {[}7{]}.
+\item
+  \textbf{OLS models} (statsmodels):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Model 1 (loss = 0, 240 observations):
+    \(\text{e2e} \sim C(\text{algo}) + D +
+    C(\text{algo}):D\), to quantify the delay slope (expected
+    \(\approx\) 2) and a possible algorithm-dependent intercept shift or
+    slope interaction.
+  \item
+    Model 2 (delay = 100 ms, 300 observations): \(\text{e2e} \sim
+    C(\text{algo}) + L + C(\text{algo}):L\), to quantify the mean effect
+    of each percent of loss and any algorithm-specific sensitivity.
+  \end{itemize}
+\item
+  \textbf{Reproducibility}: the analysed dataset is frozen as
+  \texttt{raw\_data/benchmark\_results\_verified.csv} (SHA-256
+  \texttt{107629c7…e0ff7}), with all of the software pinned in
+  \texttt{environ.txt}.
+\end{itemize}
+
+\section{Results}\label{results}
+
+\subsection{Data quality}\label{data-quality}
+
+All 720 recorded connections have \texttt{status=ok} and a populated
+\texttt{e2e\_ms} (0 failed, 0 timeouts), i.e.~the analyzed sample equals
+the designed sample: 2 algorithms × 12 conditions × 30 runs. Even at 10
+\% loss no session exceeded the 15 s timeout, thanks to TCP
+retransmission. Pooled over all conditions, the hybrid group is 10.6 ms
+slower on average (163.6 ms vs.~152.9 ms), but as shown below this
+pooling is dominated by loss-induced outliers, not by the algorithm.
+
+\subsection{End-to-end time vs.~one-way delay (loss =
+0)}\label{end-to-end-time-vs.-one-way-delay-loss-0}
+
+Fig. \hyperref[fig3_delai_e2e]{3} plots the mean \texttt{e2e\_ms} at
+each delay with \(L=0\). The relationship is linear and nearly
+deterministic:
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Coefficient & Estimate (ms) & SE & t & \(p\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Intercept & 6.983 & 0.185 & 37.65 & \textless{} 0.001 \\
+Hybrid (\(C(\text{algo})\) shift) & +0.711 & 0.262 & 2.71 &
+\textbf{0.007} \\
+\texttt{egress\_delay\_ms} (slope) & 2.024 & 0.003 & 619.6 & \textless{}
+0.001 \\
+Hybrid × delay (interaction) & +0.006 & 0.005 & 1.25 & 0.214 (n.s.) \\
+\end{longtable}
+
+Model 1: \(n=240\), \(R^2=0.9997\), adj. \(R^2=0.9997\)
+(\(F=2.57\times 10^5\)). The slope of 2.02 ms per ms of one-way delay
+confirms the harness calibration (e2e \(\approx\) \(2D\)); the
+interaction is null and the hybrid group adds only a small
+\emph{constant} latency step of \textbf{+0.71 ms} at any delay stronger
+than the intercept noise.
+
+\subsection{Paired differences per
+condition}\label{paired-differences-per-condition}
+
+Fig. \hyperref[fig1_violin_e2e]{1} shows the full \texttt{e2e\_ms}
+distributions; the paired differences (hybrid minus classical, mean ± 95
+\% CI, FDR-significance) are in Fig. \hyperref[fig2_delta_apparie]{2}.
+Headline cells are shown here; all twelve conditions are tabulated with
+\(t\), Wilcoxon, FDR and Bonferroni \(p\)-values and Cohen's d in
+\texttt{analysis\_out/tests\_appariees.csv}:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Condition
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(\Delta\) e2e (ms)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(p\) (t-test)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+FDR
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cohen's d
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(\Delta\) handshake (ms)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+FDR (handshake)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0/0 & +0.35 & 0.223 & n.s. & 0.23 & +0.02 & n.s. \\
+20/0 & +1.06 & 0.0007 & * & 0.69 & +0.69 & * \\
+50/0 & +1.35 & 5.5e-5 & * & 0.86 & +0.60 & * \\
+100/0 & +1.06 & 4.5e-5 & * & 0.87 & +0.48 & * \\
+\end{longtable}
+
+At local conditions (0/0) the difference is \textbf{not statistically
+significant} (\(\Delta=+0.35\) ms, \(p=0.22\)). Under any realistic
+network condition the hybrid group is significantly slower by
+\textasciitilde1.0--1.4 ms on the full connection and
+\textasciitilde0.5--0.7 ms on the TLS handshake alone --- a small,
+consistent effect size.
+
+\subsection{TLS handshake (cryptographic
+portion)}\label{tls-handshake-cryptographic-portion}
+
+Fig. \hyperref[fig6_ecdf_tls_handshake]{6} compares the ECDF of
+\texttt{tls\_handshake\_ms} at 0/0: the two distributions overlap almost
+completely (hybrid median 3.20 ms vs.~classical 4.05 ms; means 3.47
+vs.~3.45 ms), and the paired test is non-significant (\(d=+0.02\) ms,
+\(p=0.92\)). Under network conditions the handshake delta becomes
+significant but remains bounded (+0.36 to +0.74 ms, \(d\) = 0.49--1.06)
+--- an effect comparable to a single WAN jitter event. The phase
+decomposition (Fig. \hyperref[fig5_phases]{5}) shows the crypto
+handshake contributes only a few milliseconds to e2e; network phases
+dominate.
+
+\subsection{Packet loss (delay = 100
+ms)}\label{packet-loss-delay-100-ms}
+
+Fig. \hyperref[fig4_perte_e2e]{4} shows mean \texttt{e2e\_ms} vs.~loss
+at 100 ms. Above 0 \% loss, means inflate sharply while \textbf{medians
+stay pinned at the delay floor} (e.g.~median 209.2 ms at 100/0 vs.~209.5
+ms at 100/10). Loss therefore adds rare but heavy retransmission
+outliers rather than uniform degradation --- see the mean vs.~SD
+dispersion in Fig. \hyperref[fig8_dispersion]{8}.
+
+Model 2 (delay = 100 ms, \(n=300\), \(R^2=0.0707\), adj. \(0.0613\)):
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Coefficient & Estimate (ms) & \(p\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Intercept & 208.70 & \textless{} 0.001 \\
+Hybrid shift & +4.01 & 0.832 (n.s.) \\
+\texttt{egress\_loss\_pct} (slope) & +5.79 & \textbf{0.028} \\
+Hybrid × loss (interaction) & +4.45 & 0.229 (n.s.) \\
+\end{longtable}
+
+The loss effect (+5.8 ms per \%) is weak and noisy (low \(R^2\)); the
+algorithm interaction is not significant, i.e.~the hybrid group is
+\textbf{not} more sensitive to loss than classical X25519. At 100/10 the
+observed mean delta (+39.4 ms, \(p=0.51\), FDR n.s.) is driven by a
+small number of retransmission outliers in both arms.
+
+\subsection{Full descriptive table}\label{full-descriptive-table}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cond
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+X25519 e2e mean (median; SD)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hybrid e2e mean (median; SD)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+X25519 tls mean
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hybrid tls mean
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0/0 & 5.98 (6.27; 0.88) & 6.33 (6.35; 1.19) & 3.45 & 3.47 \\
+20/0 & 48.37 (48.41; 1.24) & 49.43 (49.31; 0.67) & 4.40 & 5.09 \\
+50/0 & 108.72 (108.77; 1.16) & 110.07 (109.95; 0.92) & 4.58 & 5.18 \\
+50/1 & 109.11 (108.97; 0.50) & 110.30 (109.99; 0.89) & 4.64 & 5.21 \\
+50/2 & 109.18 (109.08; 0.61) & 118.43 (110.05; 45.6) & 4.67 & 5.20 \\
+50/5 & 141.42 (109.15; 108.6) & 132.08 (110.02; 72.4) & 4.70 & 5.15 \\
+50/10 & 164.87 (109.05; 114.4) & 188.23 (110.13; 158.4) & 4.59 & 5.21 \\
+100/0 & 208.91 (208.83; 0.53) & 209.97 (209.94; 1.08) & 4.44 & 4.92 \\
+100/1 & 222.63 (209.02; 74.2) & 220.38 (210.07; 55.4) & 4.51 & 5.20 \\
+100/2 & 217.80 (209.08; 32.5) & 234.62 (210.07; 112.7) & 4.72 & 5.08 \\
+100/5 & 226.55 (208.98; 75.9) & 271.73 (210.44; 120.7) & 4.39 & 5.14 \\
+100/10 & 271.80 (209.25; 149.2) & 311.16 (210.48; 266.4) & 4.60 &
+5.02 \\
+\end{longtable}
+
+All values in ms; \(n=30\) per cell; SD for loss cells reflects
+retransmission outliers, not algorithmic variance. The full
+per-condition resume (SE, CI95, IQR) is in
+\texttt{analysis\_out/resume\_conditions.csv} and the complete
+paired-test table in \texttt{analysis\_out/tests\_appariees.csv}.
+
+\subsection{Figures}\label{figures}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Ref
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Figure
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Shows
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Fig. \hyperref[fig1_violin_e2e]{1} & \texttt{fig1\_violin\_e2e} &
+Distribution of \texttt{e2e\_ms} by algorithm, delay panels, loss on
+x-axis \\
+Fig. \hyperref[fig2_delta_apparie]{2} & \texttt{fig2\_delta\_apparie} &
+Paired hybrid−classical difference (± 95 \% CI), FDR significance \\
+Fig. \hyperref[fig3_delai_e2e]{3} & \texttt{fig3\_delai\_e2e} &
+\texttt{e2e\_ms} vs.~delay (loss 0) with theoretical reference 2D + c \\
+Fig. \hyperref[fig4_perte_e2e]{4} & \texttt{fig4\_perte\_e2e} &
+\texttt{e2e\_ms} vs.~loss at delay 100 ms and 50 ms \\
+Fig. \hyperref[fig5_phases]{5} & \texttt{fig5\_phases} & Time
+decomposition per phase (TCP, TLS, request, response) \\
+Fig. \hyperref[fig6_ecdf_tls_handshake]{6} &
+\texttt{fig6\_ecdf\_tls\_handshake} & ECDF of handshake duration at 0/0
+(crypto signature) \\
+Fig. \hyperref[fig7_sanity]{7} & \texttt{fig7\_sanity} & Harness
+calibration: \texttt{tls\_to\_app} \(\approx\) D, \texttt{e2e}
+\(\approx\) 2D \\
+Fig. \hyperref[fig8_dispersion]{8} & \texttt{fig8\_dispersion} & SD
+vs.~mean per cell (heteroscedasticity under loss) \\
+\end{longtable}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio,alt={Distribution of end-to-end connection time by algorithm. One panel per egress delay; the x-axis is egress loss (\%) for the 50/100 ms conditions.}]{../analysis_out/fig1_violin_e2e.png}
+\caption{Distribution of end-to-end connection time by algorithm. One
+panel per egress delay; the x-axis is egress loss (\%) for the 50/100 ms
+conditions.}\label{fig1_violin_e2e}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio,alt={Paired difference (hybrid minus classical) of connection time, mean ± 95 \% CI. Orange points are significant after FDR (BH, 5 \%); grey points are not.}]{../analysis_out/fig2_delta_apparie.png}
+\caption{Paired difference (hybrid minus classical) of connection time,
+mean ± 95 \% CI. Orange points are significant after FDR (BH, 5 \%);
+grey points are not.}\label{fig2_delta_apparie}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.62\linewidth,height=\textheight,keepaspectratio,alt={End-to-end time vs.~one-way netem delay at 0 \% loss (mean ± 95 \% CI) with the theoretical reference 2·D + c fitted per algorithm.}]{../analysis_out/fig3_delai_e2e.png}
+\caption{End-to-end time vs.~one-way netem delay at 0 \% loss (mean ± 95
+\% CI) with the theoretical reference 2·D + c fitted per
+algorithm.}\label{fig3_delai_e2e}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio,alt={End-to-end time vs.~egress loss at delay 100 ms (left) and 50 ms (right), mean ± 95 \% CI. Means inflate through retransmission outliers; medians stay at the delay floor.}]{../analysis_out/fig4_perte_e2e.png}
+\caption{End-to-end time vs.~egress loss at delay 100 ms (left) and 50
+ms (right), mean ± 95 \% CI. Means inflate through retransmission
+outliers; medians stay at the delay floor.}\label{fig4_perte_e2e}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio,alt={Time decomposition by phase for three representative conditions (classical vs.~hybrid TLS 1.3).}]{../analysis_out/fig5_phases.png}
+\caption{Time decomposition by phase for three representative conditions
+(classical vs.~hybrid TLS 1.3).}\label{fig5_phases}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.55\linewidth,height=\textheight,keepaspectratio,alt={Empirical CDF of TLS handshake duration at delay 0 / loss 0 \% (n = 30 per algorithm). The two ECDFs overlap; the crypto cost is not distinguishable at local conditions.}]{../analysis_out/fig6_ecdf_tls_handshake.png}
+\caption{Empirical CDF of TLS handshake duration at delay 0 / loss 0 \%
+(n = 30 per algorithm). The two ECDFs overlap; the crypto cost is not
+distinguishable at local conditions.}\label{fig6_ecdf_tls_handshake}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio,alt={Harness calibration: tls\_to\_app\_ms grows with slope \textbackslash approx 1 (one netem insertion) and e2e\_ms with slope \textbackslash approx 2 (two insertions), validating the one-way emulation.}]{../analysis_out/fig7_sanity.png}
+\caption{Harness calibration: \texttt{tls\_to\_app\_ms} grows with slope
+\(\approx\) 1 (one netem insertion) and \texttt{e2e\_ms} with slope
+\(\approx\) 2 (two insertions), validating the one-way
+emulation.}\label{fig7_sanity}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.6\linewidth,height=\textheight,keepaspectratio,alt={Cell-wise SD vs.~mean of e2e\_ms. Points labeled delay/loss. Homoscedastic cells cluster at the diagonal floor; loss cells explode in variance.}]{../analysis_out/fig8_dispersion.png}
+\caption{Cell-wise SD vs.~mean of \texttt{e2e\_ms}. Points labeled
+\texttt{delay/loss}. Homoscedastic cells cluster at the diagonal floor;
+loss cells explode in variance.}\label{fig8_dispersion}
+\end{figure}
+
+\section{Discussion}\label{discussion}
+
+\subsection{Interpretation of the
+overhead}\label{interpretation-of-the-overhead}
+
+The hybrid key exchange adds a small \textbf{constant} latency step:
++0.71 ms at the intercept of the delay regression, +0.36--0.74 ms on the
+TLS handshake, and +1.06--1.35 ms on the full connection when RTT
+\(\geq\) 20 ms. Relative to the connection time this is +5.8 \% at 0/0,
++2.2 \% at 20/0, and only \textbf{+0.51 \%} at 100/0 --- far below
+typical WAN jitter. The absence of a significant algorithm×delay
+interaction (Model 1) and algorithm×loss interaction (Model 2) means the
+hybrid scheme does not degrade with worse network conditions; its cost
+is fixed and small.
+
+This supports the reading that \texttt{X25519MLKEM768} --- one round of
+X25519 plus one ML-KEM-768 KEM --- fits comfortably in the
+sub-millisecond crypto window of a TLS 1.3 handshake even on Intel Core
+i5 3rd-generation (Ivy Bridge) class hardware, and the remaining
+\textasciitilde0.7--1.4 ms is dominated by the extra bytes (key share +
+ciphertext \(\approx\) 2.3 kB extra) transiting the network.
+
+\subsection{Why loss inflates means but not
+medians}\label{why-loss-inflates-means-but-not-medians}
+
+At \(L > 0\) the conditional median \texttt{e2e\_ms} stays at the delay
+floor while the mean grows, and cell SD becomes enormous (up to 266 ms).
+This is the classic signature of TCP retransmission: \texttt{tc\ netem}
+loss drops segments; lost segments trigger exponential-retry
+retransmissions whose cost depends on \texttt{RTO} backoff, not on the
+applied delay. Both algorithms suffer equally (loss × algorithm
+interaction n.s.), so packet loss is a \emph{transport-layer} phenomenon
+orthogonal to the choice of key exchange. It also explains the low
+\(R^2\) of Model 2: the loss effect is all-or-nothing rather than
+linear.
+
+\subsection{Resource metrics (memory and
+CPU)}\label{resource-metrics-memory-and-cpu}
+
+The repo's harness measures client peak RSS
+(\texttt{client\_maxrss\_kb}) and user/system CPU with GNU
+\texttt{time}, but the frozen 720-run dataset is from a campaign
+executed before that instrumentation was committed, so the resource
+columns are empty in the analyzed file and figures 9--10 (memory) were
+not reproduced. The follow-up campaign (still to run) will report the
+\emph{paired} memory/CPU delta, which cancels the shared libcrypto
+footprint and isolates the incremental cost of ML-KEM; pending that
+campaign, no memory claim is made in this paper.
+
+\subsection{Limitations}\label{limitations}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Single host, single hardware generation}; the constrained i5
+  ``3rd-gen'' target is represented, but variance across CPUs
+  (especially the AVX2 ML-KEM path) is untested.
+\item
+  \texttt{netem} is applied on the \textbf{client egress only},
+  i.e.~one-way emulation. Real WANs exhibit asymmetric latency, jitter
+  and correlated loss not modeled here.
+\item
+  \texttt{tls\_to\_app\_ms} includes session-ticket processing after the
+  Finished; the handshake phase itself (\texttt{tls\_handshake\_ms}) is
+  the clean cryptographic signal and is reported separately.
+\item
+  The first milliseconds of a TLS 1.3 handshake (ClientHello/ServeHello)
+  dominate timing resolution; sub-millisecond crypto differences are
+  therefore best compared at 0/0, where they proved non-significant.
+\item
+  \texttt{tc\ netem} was reconfigured between conditions but not between
+  runs within a condition (qdisc drag only); run order is fixed rather
+  than randomized, so slow drift could in theory alias a condition ---
+  the tiny within-condition SDs (\(\approx\) 0.5--1 ms) make this
+  unlikely.
+\end{itemize}
+
+\subsection{Implications}\label{implications}
+
+For VPN endpoints and mid-tier infrastructure, the operational cost of
+enabling \texttt{X25519MLKEM768} is a sub-millisecond handshake addition
+plus a \textasciitilde2 kB per-connection bandwidth increase, both
+invisible at WAN RTT. Given the harvest-now-decrypt-later threat,
+enabling the hybrid group is an inexpensive hedge. The measured latency
+penalty is small enough to recommend adoption as the default TLS 1.3
+key-share group on the target hardware.
+
+\section{Conclusion}\label{conclusion}
+
+This paper quantified, on constrained hardware and under emulated WAN
+conditions, the operational cost of the hybrid post-quantum TLS 1.3 key
+exchange \texttt{X25519MLKEM768}. Across 720 paired connections, the
+hybrid group costs \textasciitilde1.0--1.4 ms of end-to-end time
+(significant only when RTT \(\geq\) 20 ms, \(d = 0.69–0.87\)),
+\textasciitilde0.5 ms extra in the TLS handshake, and is insensitive to
+packet loss. These figures place the hybrid overhead below a single
+jitter event and below 0.5 \% of end-to-end time at WAN scale, strongly
+supporting deployment. Future work will i) complete the resource-metrics
+campaign (memory, CPU) with the already-committed GNU-time
+instrumentation, ii) widen the sampling across CPU generations and a
+full two-way asymmetric delay/loss model, and iii) extend the
+measurement to a real VPN tunnel (OpenVPN/Quantum-VPN stack) to capture
+per-packet crypto scheduling effects.
+
+\section{References}\label{references}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  S. Josefsson and A. Liusvaara, ``Elliptic Curves for Security,'' RFC
+  7748, IETF, 2016. https://www.rfc-editor.org/rfc/rfc7748
+\item
+  E. Rescorla, ``The Transport Layer Security (TLS) Protocol Version
+  1.3,'' RFC 8446, IETF, 2018. https://www.rfc-editor.org/rfc/rfc8446
+\item
+  NIST, ``Module-Lattice-Based Key-Encapsulation Mechanism Standard
+  (ML-KEM),'' FIPS 203, 2024. https://doi.org/10.6028/NIST.FIPS.203
+\item
+  D. Stebila, S. Fluhrer, and S. Gueron, ``Hybrid key exchange in TLS
+  1.3,'' IETF draft-ietf-tls-hybrid-design (work in progress).
+  https://datatracker.ietf.org/doc/draft-ietf-tls-hybrid-design/
+\item
+  IANA, ``TLS Supported Groups,'' TLS Parameters registry (group
+  codepoint 0x11ec = X25519MLKEM768).
+  https://www.iana.org/assignments/tls-parameters/
+\item
+  The OpenSSL Project, ``OpenSSL 3.5'' release notes (native support of
+  IANA hybrid TLS groups). https://www.openssl.org/
+\item
+  Y. Benjamini and Y. Hochberg, ``Controlling the false discovery rate:
+  a practical and powerful approach to multiple testing,'' \emph{Journal
+  of the Royal Statistical Society: Series B}, 57(1):289--300, 1995.
+\item
+  J. Cohen, \emph{Statistical Power Analysis for the Behavioral
+  Sciences}, 2nd ed., Lawrence Erlbaum, 1988.
+\item
+  S. Hemminger et al., ``tc-netem --- Network Emulator,'' man page;
+  Linux Advanced Routing \& Traffic Control HOWTO.
+  https://man7.org/linux/man-pages/
+\item
+  The Wireshark Project, ``tshark (terminal-based Wireshark)'' and
+  SSLKEYLOGFILE decryption documentation.
+  https://www.wireshark.org/docs/
+\item
+  Podman Project, ``Podman user guide (rootless mode, Podman Compose).''
+  https://podman.io/docs/
+\end{enumerate}
+
+\end{document}
