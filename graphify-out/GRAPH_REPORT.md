@@ -1,17 +1,17 @@
 # Graph Report - quantum-vpn  (2026-09-23)
 
 ## Corpus Check
-- 40 files · ~38,978 words
+- 40 files · ~40,492 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 4, .tex 2, .analysis 1)
 
 ## Summary
-- 286 nodes · 421 edges · 24 communities (16 shown, 8 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 19 edges (avg confidence: 0.88)
+- 291 nodes · 431 edges · 24 communities (16 shown, 8 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 24 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `01c9371d`
+- Built from commit: `fed5d457`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -29,11 +29,11 @@
 - opencode.json
 - run_analysis.sh
 - Fedora 44
-- Bash Cheatsheet
+- 00-INDEX.md
 - Other Tools Cheatsheet
 - Python Cheatsheet — The Analysis Codebase
 - Podman Cheatsheet
-- OpenSSL Cheatsheet
+- Bash Cheatsheet
 - tc / netem Cheatsheet
 - Work Summary
 
@@ -42,24 +42,24 @@
 2. `_save()` - 14 edges
 3. `run()` - 14 edges
 4. `Bash Cheatsheet` - 13 edges
-5. `Statistics Cheatsheet` - 11 edges
-6. `X25519MLKEM768` - 11 edges
-7. `build_paired_tests()` - 10 edges
-8. `Other Tools Cheatsheet` - 10 edges
+5. `Other Tools Cheatsheet` - 11 edges
+6. `Statistics Cheatsheet` - 11 edges
+7. `X25519MLKEM768` - 11 edges
+8. `build_paired_tests()` - 10 edges
 9. `Python Cheatsheet — The Analysis Codebase` - 10 edges
 10. `main()` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `7. IO conventions` --references--> `_save()`  [INFERRED]
-  docs/cheatsheets/06-python.md → lab/scripts/analysis/plots.py
-- `6. Why netem for this benchmark` --references--> `fig7_sanity()`  [INFERRED]
-  docs/cheatsheets/04-tc.md → lab/scripts/analysis/plots.py
-- `6. Facts worth remembering` --references--> `_has_resource()`  [INFERRED]
-  docs/cheatsheets/00-INDEX.md → lab/scripts/analysis/stats.py
 - `1. Module map` --references--> `main()`  [INFERRED]
   docs/cheatsheets/06-python.md → lab/scripts/analysis/analyse.py
-- `8. Resource metrics (dormant path)` --references--> `_has_resource()`  [INFERRED]
-  docs/cheatsheets/08-statistics.md → lab/scripts/analysis/stats.py
+- `7. IO conventions` --references--> `_save()`  [INFERRED]
+  docs/cheatsheets/06-python.md → lab/scripts/analysis/plots.py
+- `6. Phase decomposition (`stats.py:phase_decomposition`)` --references--> `fig5_phases()`  [INFERRED]
+  docs/cheatsheets/08-statistics.md → lab/scripts/analysis/plots.py
+- `6. Why netem for this benchmark` --references--> `fig7_sanity()`  [INFERRED]
+  docs/cheatsheets/04-tc.md → lab/scripts/analysis/plots.py
+- `7. The sanity bench (fig7 + fig3, `plots.py`)` --references--> `fig7_sanity()`  [INFERRED]
+  docs/cheatsheets/08-statistics.md → lab/scripts/analysis/plots.py
 
 ## Import Cycles
 - None detected.
@@ -75,15 +75,15 @@
 
 ### Community 0 - "plots.py"
 Cohesion: 0.18
-Nodes (29): Figure, valid(), fig10_delta_memoire(), fig1_violin(), fig2_delta(), fig3_delai(), fig4_perte(), fig5_phases() (+21 more)
+Nodes (30): 6. matplotlib — figures, Figure, valid(), fig10_delta_memoire(), fig1_violin(), fig2_delta(), fig3_delai(), fig4_perte() (+22 more)
 
 ### Community 1 - "analyse.py"
 Cohesion: 0.15
-Nodes (15): argparse, datetime, 3. Key paths, 1. Module map, localhost/lab-analysis, check(), main(), DataFrame (+7 more)
+Nodes (15): argparse, datetime, 3. Key paths, localhost/lab-analysis, check(), main(), DataFrame, Path (+7 more)
 
 ### Community 2 - "stats.py"
-Cohesion: 0.08
-Nodes (31): io, Bonferroni Correction, Cohen's d, Benjamini-Hochberg FDR, OLS Regression, Wilcoxon Signed-Rank Test, Benjamini & Hochberg (1995), Cohen (1988) Statistical Power Analysis (+23 more)
+Cohesion: 0.06
+Nodes (49): 10. Implementation notes (`stats.py`), 2. Descriptives (`common.py:summary`, stats.py `build_resume`), io, Bonferroni Correction, Cohen's d, Benjamini-Hochberg FDR, OLS Regression, Wilcoxon Signed-Rank Test (+41 more)
 
 ### Community 3 - "X25519MLKEM768"
 Cohesion: 0.09
@@ -94,8 +94,8 @@ Cohesion: 0.12
 Nodes (12): csv, benchmark_results.csv, client_maxrss_kb, e2e_ms, Phase Decomposition, SSLKEYLOGFILE, tcp_handshake_ms, tls_handshake_ms (+4 more)
 
 ### Community 5 - "Statistics Cheatsheet"
-Cohesion: 0.11
-Nodes (28): 10. Implementation notes (`stats.py`), 1. Notation and the data model, 2. Descriptives (`common.py:summary`, stats.py `build_resume`), 3. Paired comparison ($\mathrm{X25519}$ vs $\mathrm{X25519MLKEM768}$), 4. Multiple-testing correction (`statsmodels.stats.multitest.multipletests`), 5. Regression models (`stats.py:build_regressions`), 6. Phase decomposition (per phase), 7. The sanity bench (fig7, `plots.py`) (+20 more)
+Cohesion: 0.22
+Nodes (9): 1. Notation and the data model, 3. Paired comparison ($\mathrm{X25519}$ vs $\mathrm{X25519MLKEM768}$), 4. Multiple-testing correction (`statsmodels.stats.multitest.multipletests`), 5. Regression models (`stats.py:build_regressions`), 6. Phase decomposition (`stats.py:phase_decomposition`), 7. The sanity bench (fig7 + fig3, `plots.py`), 8. Resource metrics (dormant path), 9. Decision rules (the "if in doubt" table) (+1 more)
 
 ### Community 6 - "run_benchmark.sh"
 Cohesion: 0.22
@@ -109,25 +109,25 @@ Nodes (9): graphify add and watch, graphify exports, extraction subagent prompt,
 Cohesion: 0.40
 Nodes (3): IMPORTANT: keep the reminder string free of backticks and $(...) constructs., ref_fs, ref_path
 
-### Community 17 - "Bash Cheatsheet"
-Cohesion: 0.06
-Nodes (27): 1. End-to-end flow, 2. Environment matrix, 4. Common tasks — quickstart, 5. Cross-reference to the dedicated cheatsheets, 6. Facts worth remembering, Project Cheatsheet — quantum-vpn TLS 1.3 Benchmark, 10. grep/tr/seq/date/timeout/stat — the everyday tools, 11. Security hygiene in cert generation (+19 more)
+### Community 17 - "00-INDEX.md"
+Cohesion: 0.07
+Nodes (21): 1. End-to-end flow, 2. Environment matrix, 4. Common tasks — quickstart, 5. Cross-reference to the dedicated cheatsheets, 6. Command inventory, 7. Facts worth remembering, Project Cheatsheet — quantum-vpn TLS 1.3 Benchmark, 1. Quick reference (+13 more)
 
 ### Community 18 - "Other Tools Cheatsheet"
-Cohesion: 0.17
-Nodes (12): 1. tshark (Wireshark CLI) — packet capture + metrics extraction, 2. GNU time `/usr/bin/time`, 3. nc (netcat-openbsd) — TCP port probe, 4. ss (iproute2) — listening-socket check, 5. awk — inline math (the pipeline's calculator), 6. grep — pattern filtering, 7. tr / seq / date / timeout / stat, 8. apk (Alpine package manager) (+4 more)
+Cohesion: 0.15
+Nodes (13): 10. pip freeze — environment snapshot, 1. tshark (Wireshark CLI) — packet capture + metrics extraction, 2. GNU time `/usr/bin/time`, 3. nc (netcat-openbsd) — TCP port probe, 4. ss (iproute2) — listening-socket check, 5. awk — inline math (the pipeline's calculator), 6. grep — pattern filtering, 7. tr / seq / date / timeout / stat (+5 more)
 
 ### Community 19 - "Python Cheatsheet — The Analysis Codebase"
-Cohesion: 0.18
-Nodes (11): 2. CLI surface, 3. Data contract (benchmark_results.csv), 4. Loading (`common.py`), 5. Recursive `collect` and safety eyes (analyse.py:8-13), 6. Report assembly (`analyse.py`), 7. IO conventions, 8. Idioms to mimic (and to avoid), 9. Subprocess usage (+3 more)
+Cohesion: 0.17
+Nodes (12): 1. Module map, 2. CLI surface, 3. Data contract (benchmark_results.csv), 4. Loading (`common.py`), 5. Supporting helpers (`common.py`), 6. Report assembly (`analyse.py`), 7. IO conventions, 8. Idioms to mimic (and to avoid) (+4 more)
 
 ### Community 20 - "Podman Cheatsheet"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (9): 1. Quick reference, 2. Builds, 3. Running containers, 4. Volume flags (SELinux is everywhere on Fedora), 5. `podman-compose.yml` reference, 6. Capabilities, 7. Rootless specifics, 8. Images: what they contain (+1 more)
 
-### Community 21 - "OpenSSL Cheatsheet"
-Cohesion: 0.25
-Nodes (7): 1. Quick reference, 2. Certificate generation (`lab/certs/setup_certs.sh`), 3. TLS 1.3 server ($s_server), 4. Benchmark client ($s_client), 5. Group / capability checks, 6. What the project deliberately does NOT use, OpenSSL Cheatsheet
+### Community 21 - "Bash Cheatsheet"
+Cohesion: 0.12
+Nodes (16): 10. grep/tr/seq/date/timeout/stat — the everyday tools, 11. Security hygiene in cert generation, 12. Function-style guards, 1. Boilerplate and strict mode, 2. Command existence guards, 3. Cleanup traps (the crucial pattern), 4. Provider selection (explicitly rejecting a fallback), 5. Silent cleanup of previous run resources (+8 more)
 
 ### Community 22 - "tc / netem Cheatsheet"
 Cohesion: 0.25
@@ -138,24 +138,24 @@ Cohesion: 0.40
 Nodes (4): Coverage of the set, Highlights established during this session, What this project is, Work Summary
 
 ## Knowledge Gaps
-- **94 isolated node(s):** `$schema`, `plugin`, `run_analysis.sh script`, `What this project is`, `Coverage of the set` (+89 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 157 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **95 isolated node(s):** `$schema`, `plugin`, `run_analysis.sh script`, `What this project is`, `Coverage of the set` (+90 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 158 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Project Cheatsheet — quantum-vpn TLS 1.3 Benchmark` connect `Bash Cheatsheet` to `analyse.py`?**
-  _High betweenness centrality (0.206) - this node is a cross-community bridge._
+- **Why does `Project Cheatsheet — quantum-vpn TLS 1.3 Benchmark` connect `00-INDEX.md` to `analyse.py`?**
+  _High betweenness centrality (0.175) - this node is a cross-community bridge._
 - **Why does `X25519MLKEM768` connect `X25519MLKEM768` to `stats.py`?**
-  _High betweenness centrality (0.139) - this node is a cross-community bridge._
+  _High betweenness centrality (0.137) - this node is a cross-community bridge._
 - **What connects `$schema`, `plugin`, `run_analysis.sh script` to the rest of the system?**
-  _94 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _95 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `stats.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.08095238095238096 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0649895178197065 - nodes in this community are weakly interconnected._
 - **Should `X25519MLKEM768` be split into smaller, more focused modules?**
   _Cohesion score 0.08666666666666667 - nodes in this community are weakly interconnected._
 - **Should `extract_metrics.py` be split into smaller, more focused modules?**
   _Cohesion score 0.12418300653594772 - nodes in this community are weakly interconnected._
-- **Should `Statistics Cheatsheet` be split into smaller, more focused modules?**
-  _Cohesion score 0.11375661375661375 - nodes in this community are weakly interconnected._
+- **Should `00-INDEX.md` be split into smaller, more focused modules?**
+  _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._

@@ -208,5 +208,71 @@
     "seen": 1790160528.6649134,
     "ast_hash": "09b7b97efdb5f4021148538788a548b4",
     "semantic_hash": "09b7b97efdb5f4021148538788a548b4"
+  },
+  "docs/cheatsheets/00-COVER.md": {
+    "mtime": 1790164859.3563552,
+    "seen": 1790164927.4173336,
+    "ast_hash": "a3ce425bbdf5f192515ef2f237c4ebd1",
+    "semantic_hash": ""
+  },
+  "docs/cheatsheets/00-INDEX.md": {
+    "mtime": 1790164569.7363372,
+    "seen": 1790164927.4173388,
+    "ast_hash": "1608b232325d09eee17aee284dc1dadf",
+    "semantic_hash": ""
+  },
+  "docs/cheatsheets/01-bash.md": {
+    "mtime": 1790164592.4463384,
+    "seen": 1790164927.417343,
+    "ast_hash": "a5d5a1e74231b3cb9ef815cf22939ef1",
+    "semantic_hash": ""
+  },
+  "docs/cheatsheets/02-podman.md": {
+    "mtime": 1790164618.6693401,
+    "seen": 1790164927.4173467,
+    "ast_hash": "3e49e829166c7bd764b56149b7e1e5ee",
+    "semantic_hash": ""
+  },
+  "docs/cheatsheets/03-openssl.md": {
+    "mtime": 1790164644.2533417,
+    "seen": 1790164927.4173498,
+    "ast_hash": "bd9edc296e31d76964b829d0a7ef9636",
+    "semantic_hash": ""
+  },
+  "docs/cheatsheets/04-tc.md": {
+    "mtime": 1790164656.8443425,
+    "seen": 1790164927.417353,
+    "ast_hash": "090e12de3a2ef623ec9719e42d5ad30f",
+    "semantic_hash": ""
+  },
+  "docs/cheatsheets/05-tools.md": {
+    "mtime": 1790164693.0193448,
+    "seen": 1790164927.417356,
+    "ast_hash": "88f96e9f78cf7a7cd4fecbc5dcbafeed",
+    "semantic_hash": ""
+  },
+  "docs/cheatsheets/06-python.md": {
+    "mtime": 1790164784.4003506,
+    "seen": 1790164927.4173594,
+    "ast_hash": "80a6378cab4f89f2d004b2b14b08fd42",
+    "semantic_hash": ""
+  },
+  "docs/cheatsheets/07-python-libraries.md": {
+    "mtime": 1790164811.0273523,
+    "seen": 1790164927.4173648,
+    "ast_hash": "1406cd6452ca91bd18eaedaf9991852b",
+    "semantic_hash": ""
+  },
+  "docs/cheatsheets/08-statistics.md": {
+    "mtime": 1790164842.6323543,
+    "seen": 1790164927.4173677,
+    "ast_hash": "417c2c664c1fc3ecbfa47e81ffdb6e61",
+    "semantic_hash": ""
+  },
+  "docs/cheatsheets/cheatsheet.pdf": {
+    "mtime": 1790164888.774357,
+    "seen": 1790164927.4174042,
+    "ast_hash": "eb17936736b08a043265bc6fc884ad01",
+    "semantic_hash": ""
   }
 }

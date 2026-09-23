@@ -210,27 +210,27 @@
     "semantic_hash": "09b7b97efdb5f4021148538788a548b4"
   },
   "docs/cheatsheets/00-COVER.md": {
-    "mtime": 1790164859.3563552,
-    "seen": 1790164927.4173336,
-    "ast_hash": "a3ce425bbdf5f192515ef2f237c4ebd1",
+    "mtime": 1790166611.2824655,
+    "seen": 1790166728.906451,
+    "ast_hash": "3cd8748895c7b5ab9bd62dc9e27927d4",
     "semantic_hash": ""
   },
   "docs/cheatsheets/00-INDEX.md": {
-    "mtime": 1790164569.7363372,
-    "seen": 1790164927.4173388,
-    "ast_hash": "1608b232325d09eee17aee284dc1dadf",
+    "mtime": 1790166538.674461,
+    "seen": 1790166728.9064546,
+    "ast_hash": "b23caa0acefa1b48c894ead10a0ac799",
     "semantic_hash": ""
   },
   "docs/cheatsheets/01-bash.md": {
-    "mtime": 1790164592.4463384,
-    "seen": 1790164927.417343,
-    "ast_hash": "a5d5a1e74231b3cb9ef815cf22939ef1",
+    "mtime": 1790166168.5944376,
+    "seen": 1790166728.9064572,
+    "ast_hash": "9640b0d6f2eabe6966fbc16ecb649dee",
     "semantic_hash": ""
   },
   "docs/cheatsheets/02-podman.md": {
-    "mtime": 1790164618.6693401,
-    "seen": 1790164927.4173467,
-    "ast_hash": "3e49e829166c7bd764b56149b7e1e5ee",
+    "mtime": 1790166584.1314638,
+    "seen": 1790166728.9064596,
+    "ast_hash": "b25c14ec97a83f35e7ea929f86ec790a",
     "semantic_hash": ""
   },
   "docs/cheatsheets/03-openssl.md": {
@@ -246,33 +246,33 @@
     "semantic_hash": ""
   },
   "docs/cheatsheets/05-tools.md": {
-    "mtime": 1790164693.0193448,
-    "seen": 1790164927.417356,
-    "ast_hash": "88f96e9f78cf7a7cd4fecbc5dcbafeed",
+    "mtime": 1790166261.8174434,
+    "seen": 1790166728.9064667,
+    "ast_hash": "3045cf9b08a86f2b40ec656f26a4abc6",
     "semantic_hash": ""
   },
   "docs/cheatsheets/06-python.md": {
-    "mtime": 1790164784.4003506,
-    "seen": 1790164927.4173594,
-    "ast_hash": "80a6378cab4f89f2d004b2b14b08fd42",
+    "mtime": 1790166328.4924476,
+    "seen": 1790166728.9064689,
+    "ast_hash": "5320c01a5520c4954165a6ac50b270e2",
     "semantic_hash": ""
   },
   "docs/cheatsheets/07-python-libraries.md": {
-    "mtime": 1790164811.0273523,
-    "seen": 1790164927.4173648,
-    "ast_hash": "1406cd6452ca91bd18eaedaf9991852b",
+    "mtime": 1790166395.3754518,
+    "seen": 1790166728.906471,
+    "ast_hash": "ec7ea13ccdad4237074ceb19e58f85f4",
     "semantic_hash": ""
   },
   "docs/cheatsheets/08-statistics.md": {
-    "mtime": 1790164842.6323543,
-    "seen": 1790164927.4173677,
-    "ast_hash": "417c2c664c1fc3ecbfa47e81ffdb6e61",
+    "mtime": 1790166514.4254594,
+    "seen": 1790166728.9064727,
+    "ast_hash": "55323e029875a85ce89e6aeb5fb6c901",
     "semantic_hash": ""
   },
   "docs/cheatsheets/cheatsheet.pdf": {
-    "mtime": 1790164888.774357,
-    "seen": 1790164927.4174042,
-    "ast_hash": "eb17936736b08a043265bc6fc884ad01",
+    "mtime": 1790166653.306468,
+    "seen": 1790166728.906494,
+    "ast_hash": "78b4ec5bef6015f5a3e503eff1f16d8c",
     "semantic_hash": ""
   }
 }

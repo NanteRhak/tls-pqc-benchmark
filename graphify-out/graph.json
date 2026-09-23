@@ -357,6 +357,102 @@
       "source_location": "L68"
     },
     {
+      "id": "lab_scripts_analysis_common_summary",
+      "label": "summary()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "code",
+      "norm_label": "summary()",
+      "source_file": "lab/scripts/analysis/common.py",
+      "source_location": "L49"
+    },
+    {
+      "id": "lab_scripts_analysis_stats_build_paired_tests",
+      "label": "build_paired_tests()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "code",
+      "norm_label": "build_paired_tests()",
+      "source_file": "lab/scripts/analysis/stats.py",
+      "source_location": "L83"
+    },
+    {
+      "id": "lab_scripts_analysis_stats_build_regressions",
+      "label": "build_regressions()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "code",
+      "norm_label": "build_regressions()",
+      "source_file": "lab/scripts/analysis/stats.py",
+      "source_location": "L120"
+    },
+    {
+      "id": "lab_scripts_analysis_stats_build_resource_resume",
+      "label": "build_resource_resume()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "code",
+      "norm_label": "build_resource_resume()",
+      "source_file": "lab/scripts/analysis/stats.py",
+      "source_location": "L55"
+    },
+    {
+      "id": "lab_scripts_analysis_stats_build_resume",
+      "label": "build_resume()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "code",
+      "norm_label": "build_resume()",
+      "source_file": "lab/scripts/analysis/stats.py",
+      "source_location": "L21"
+    },
+    {
+      "id": "lab_scripts_analysis_stats_has_resource",
+      "label": "_has_resource()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "code",
+      "norm_label": "_has_resource()",
+      "source_file": "lab/scripts/analysis/stats.py",
+      "source_location": "L17"
+    },
+    {
+      "id": "lab_scripts_analysis_stats_phase_decomposition",
+      "label": "phase_decomposition()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "code",
+      "norm_label": "phase_decomposition()",
+      "source_file": "lab/scripts/analysis/stats.py",
+      "source_location": "L145"
+    },
+    {
+      "id": "lab_scripts_analysis_stats_run",
+      "label": "run()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "code",
+      "norm_label": "run()",
+      "source_file": "lab/scripts/analysis/stats.py",
+      "source_location": "L159"
+    },
+    {
       "id": "lab_scripts_extract_metrics_f",
       "label": "f()",
       "_callable": true,
@@ -403,102 +499,6 @@
       "norm_label": "truthy()",
       "source_file": "lab/scripts/extract_metrics.py",
       "source_location": "L42"
-    },
-    {
-      "id": "lab_scripts_analysis_common_summary",
-      "label": "summary()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "code",
-      "norm_label": "summary()",
-      "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L49"
-    },
-    {
-      "id": "lab_scripts_analysis_stats_build_paired_tests",
-      "label": "build_paired_tests()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "code",
-      "norm_label": "build_paired_tests()",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L83"
-    },
-    {
-      "id": "lab_scripts_analysis_stats_build_regressions",
-      "label": "build_regressions()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "code",
-      "norm_label": "build_regressions()",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L120"
-    },
-    {
-      "id": "lab_scripts_analysis_stats_build_resource_resume",
-      "label": "build_resource_resume()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "code",
-      "norm_label": "build_resource_resume()",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L55"
-    },
-    {
-      "id": "lab_scripts_analysis_stats_build_resume",
-      "label": "build_resume()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "code",
-      "norm_label": "build_resume()",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L21"
-    },
-    {
-      "id": "lab_scripts_analysis_stats_has_resource",
-      "label": "_has_resource()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "code",
-      "norm_label": "_has_resource()",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L17"
-    },
-    {
-      "id": "lab_scripts_analysis_stats_phase_decomposition",
-      "label": "phase_decomposition()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "code",
-      "norm_label": "phase_decomposition()",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L145"
-    },
-    {
-      "id": "lab_scripts_analysis_stats_run",
-      "label": "run()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "code",
-      "norm_label": "run()",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L159"
     },
     {
       "id": "opencode_plugins_graphify_graphifyplugin",
@@ -555,6 +555,18 @@
       "norm_label": "path",
       "source_file": "",
       "source_location": ""
+    },
+    {
+      "id": "docs_cheatsheets_07_python_libraries_6_matplotlib_figures",
+      "label": "6. matplotlib \u2014 figures",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "plots.py",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "6. matplotlib \u2014 figures",
+      "source_file": "docs/cheatsheets/07-python-libraries.md",
+      "source_location": "L101"
     },
     {
       "id": "lab_scripts_analysis_plots_rationale_1",
@@ -734,18 +746,6 @@
       "source_location": "L56"
     },
     {
-      "id": "docs_cheatsheets_06_python_1_module_map",
-      "label": "1. Module map",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "analyse.py",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "1. module map",
-      "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L7"
-    },
-    {
       "id": "lab_scripts_analysis_analyse_rationale_1",
       "label": "Point d'entree du pipeline d'analyse (stats puis figures) en conteneur.",
       "_origin": "ast",
@@ -824,7 +824,7 @@
       "label": "00-INDEX.md",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "00-index.md",
@@ -836,7 +836,7 @@
       "label": "1. End-to-end flow",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "1. end-to-end flow",
@@ -848,7 +848,7 @@
       "label": "2. Environment matrix",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "2. environment matrix",
@@ -860,7 +860,7 @@
       "label": "4. Common tasks \u2014 quickstart",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "4. common tasks \u2014 quickstart",
@@ -872,7 +872,7 @@
       "label": "5. Cross-reference to the dedicated cheatsheets",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "5. cross-reference to the dedicated cheatsheets",
@@ -880,23 +880,35 @@
       "source_location": "L109"
     },
     {
-      "id": "docs_cheatsheets_00_index_6_facts_worth_remembering",
-      "label": "6. Facts worth remembering",
+      "id": "docs_cheatsheets_00_index_6_command_inventory",
+      "label": "6. Command inventory",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "6. facts worth remembering",
+      "norm_label": "6. command inventory",
       "source_file": "docs/cheatsheets/00-INDEX.md",
       "source_location": "L122"
+    },
+    {
+      "id": "docs_cheatsheets_00_index_7_facts_worth_remembering",
+      "label": "7. Facts worth remembering",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "00-INDEX.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "7. facts worth remembering",
+      "source_file": "docs/cheatsheets/00-INDEX.md",
+      "source_location": "L157"
     },
     {
       "id": "docs_cheatsheets_00_index_project_cheatsheet_quantum_vpn_tls_1_3_benchmark",
       "label": "Project Cheatsheet \u2014 quantum-vpn TLS 1.3 Benchmark",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "project cheatsheet \u2014 quantum-vpn tls 1.3 benchmark",
@@ -908,7 +920,7 @@
       "label": "01-bash.md",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "01-bash.md",
@@ -916,171 +928,99 @@
       "source_location": "L1"
     },
     {
-      "id": "docs_cheatsheets_01_bash_10_grep_tr_seq_date_timeout_stat_the_everyday_tools",
-      "label": "10. grep/tr/seq/date/timeout/stat \u2014 the everyday tools",
+      "id": "docs_cheatsheets_03_openssl",
+      "label": "03-openssl.md",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "10. grep/tr/seq/date/timeout/stat \u2014 the everyday tools",
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L136"
-    },
-    {
-      "id": "docs_cheatsheets_01_bash_11_security_hygiene_in_cert_generation",
-      "label": "11. Security hygiene in cert generation",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "Bash Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "11. security hygiene in cert generation",
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L151"
-    },
-    {
-      "id": "docs_cheatsheets_01_bash_12_function_style_guards",
-      "label": "12. Function-style guards",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "Bash Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "12. function-style guards",
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L159"
-    },
-    {
-      "id": "docs_cheatsheets_01_bash_1_boilerplate_and_strict_mode",
-      "label": "1. Boilerplate and strict mode",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "Bash Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "1. boilerplate and strict mode",
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L6"
-    },
-    {
-      "id": "docs_cheatsheets_01_bash_2_command_existence_guards",
-      "label": "2. Command existence guards",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "Bash Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "2. command existence guards",
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L24"
-    },
-    {
-      "id": "docs_cheatsheets_01_bash_3_cleanup_traps_the_crucial_pattern",
-      "label": "3. Cleanup traps (the crucial pattern)",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "Bash Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "3. cleanup traps (the crucial pattern)",
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L38"
-    },
-    {
-      "id": "docs_cheatsheets_01_bash_4_provider_selection_explicitly_rejecting_a_fallback",
-      "label": "4. Provider selection (explicitly rejecting a fallback)",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "Bash Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "4. provider selection (explicitly rejecting a fallback)",
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L54"
-    },
-    {
-      "id": "docs_cheatsheets_01_bash_5_silent_cleanup_of_previous_run_resources",
-      "label": "5. Silent cleanup of previous run resources",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "Bash Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "5. silent cleanup of previous run resources",
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L71"
-    },
-    {
-      "id": "docs_cheatsheets_01_bash_6_liveness_probe_loop",
-      "label": "6. Liveness probe loop",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "Bash Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "6. liveness probe loop",
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L81"
-    },
-    {
-      "id": "docs_cheatsheets_01_bash_7_repeat_run_loop_with_progress_display",
-      "label": "7. Repeat-run loop with progress display",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "Bash Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "7. repeat-run loop with progress display",
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L98"
-    },
-    {
-      "id": "docs_cheatsheets_01_bash_8_reading_a_delimited_file_into_variables",
-      "label": "8. Reading a delimited file into variables",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "Bash Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "8. reading a delimited file into variables",
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L120"
-    },
-    {
-      "id": "docs_cheatsheets_01_bash_9_awk_one_liners_inline_math_ms_conversion",
-      "label": "9. awk one-liners (inline math / ms conversion)",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "Bash Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "9. awk one-liners (inline math / ms conversion)",
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L128"
-    },
-    {
-      "id": "docs_cheatsheets_01_bash_bash_cheatsheet",
-      "label": "Bash Cheatsheet",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "Bash Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "bash cheatsheet",
-      "source_file": "docs/cheatsheets/01-bash.md",
+      "node_kind": "page",
+      "norm_label": "03-openssl.md",
+      "source_file": "docs/cheatsheets/03-openssl.md",
       "source_location": "L1"
     },
     {
-      "id": "docs_cheatsheets_02_podman",
-      "label": "02-podman.md",
+      "id": "docs_cheatsheets_03_openssl_1_quick_reference",
+      "label": "1. Quick reference",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
-      "node_kind": "page",
-      "norm_label": "02-podman.md",
-      "source_file": "docs/cheatsheets/02-podman.md",
+      "node_kind": "heading",
+      "norm_label": "1. quick reference",
+      "source_file": "docs/cheatsheets/03-openssl.md",
+      "source_location": "L11"
+    },
+    {
+      "id": "docs_cheatsheets_03_openssl_2_certificate_generation_lab_certs_setup_certs_sh",
+      "label": "2. Certificate generation (`lab/certs/setup_certs.sh`)",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "00-INDEX.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2. certificate generation (`lab/certs/setup_certs.sh`)",
+      "source_file": "docs/cheatsheets/03-openssl.md",
+      "source_location": "L23"
+    },
+    {
+      "id": "docs_cheatsheets_03_openssl_3_tls_1_3_server_s_server",
+      "label": "3. TLS 1.3 server ($s_server)",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "00-INDEX.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "3. tls 1.3 server ($s_server)",
+      "source_file": "docs/cheatsheets/03-openssl.md",
+      "source_location": "L77"
+    },
+    {
+      "id": "docs_cheatsheets_03_openssl_4_benchmark_client_s_client",
+      "label": "4. Benchmark client ($s_client)",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "00-INDEX.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "4. benchmark client ($s_client)",
+      "source_file": "docs/cheatsheets/03-openssl.md",
+      "source_location": "L99"
+    },
+    {
+      "id": "docs_cheatsheets_03_openssl_5_group_capability_checks",
+      "label": "5. Group / capability checks",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "00-INDEX.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "5. group / capability checks",
+      "source_file": "docs/cheatsheets/03-openssl.md",
+      "source_location": "L126"
+    },
+    {
+      "id": "docs_cheatsheets_03_openssl_6_what_the_project_deliberately_does_not_use",
+      "label": "6. What the project deliberately does NOT use",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "00-INDEX.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "6. what the project deliberately does not use",
+      "source_file": "docs/cheatsheets/03-openssl.md",
+      "source_location": "L139"
+    },
+    {
+      "id": "docs_cheatsheets_03_openssl_openssl_cheatsheet",
+      "label": "OpenSSL Cheatsheet",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "00-INDEX.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "openssl cheatsheet",
+      "source_file": "docs/cheatsheets/03-openssl.md",
       "source_location": "L1"
     },
     {
@@ -1088,7 +1028,7 @@
       "label": "05-tools.md",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "05-tools.md",
@@ -1100,7 +1040,7 @@
       "label": "06-python.md",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "06-python.md",
@@ -1112,7 +1052,7 @@
       "label": "07-python-libraries.md",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "07-python-libraries.md",
@@ -1124,7 +1064,7 @@
       "label": "1. Version pins (`lab/requirements-analysis.txt`)",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "1. version pins (`lab/requirements-analysis.txt`)",
@@ -1136,7 +1076,7 @@
       "label": "2. pandas \u2014 tables",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "2. pandas \u2014 tables",
@@ -1148,67 +1088,55 @@
       "label": "3. numpy \u2014 numerics",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "3. numpy \u2014 numerics",
       "source_file": "docs/cheatsheets/07-python-libraries.md",
-      "source_location": "L40"
+      "source_location": "L46"
     },
     {
-      "id": "docs_cheatsheets_07_python_libraries_4_scipy_tests",
-      "label": "4. scipy \u2014 tests",
+      "id": "docs_cheatsheets_07_python_libraries_4_scipy_tests_and_intervals",
+      "label": "4. scipy \u2014 tests and intervals",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "4. scipy \u2014 tests",
+      "norm_label": "4. scipy \u2014 tests and intervals",
       "source_file": "docs/cheatsheets/07-python-libraries.md",
-      "source_location": "L53"
+      "source_location": "L62"
     },
     {
       "id": "docs_cheatsheets_07_python_libraries_5_statsmodels_models_and_multi_test_correction",
       "label": "5. statsmodels \u2014 models and multi-test correction",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "5. statsmodels \u2014 models and multi-test correction",
       "source_file": "docs/cheatsheets/07-python-libraries.md",
-      "source_location": "L67"
-    },
-    {
-      "id": "docs_cheatsheets_07_python_libraries_6_matplotlib_figures",
-      "label": "6. matplotlib \u2014 figures",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "Bash Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "6. matplotlib \u2014 figures",
-      "source_file": "docs/cheatsheets/07-python-libraries.md",
-      "source_location": "L93"
+      "source_location": "L74"
     },
     {
       "id": "docs_cheatsheets_07_python_libraries_7_common_api_mistakes_to_avoid",
       "label": "7. Common API mistakes to avoid",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "7. common api mistakes to avoid",
       "source_file": "docs/cheatsheets/07-python-libraries.md",
-      "source_location": "L109"
+      "source_location": "L125"
     },
     {
       "id": "docs_cheatsheets_07_python_libraries_python_libraries_cheatsheet",
       "label": "Python Libraries Cheatsheet",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "python libraries cheatsheet",
@@ -1220,12 +1148,24 @@
       "label": "08-statistics.md",
       "_origin": "ast",
       "community": 17,
-      "community_name": "Bash Cheatsheet",
+      "community_name": "00-INDEX.md",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "08-statistics.md",
       "source_file": "docs/cheatsheets/08-statistics.md",
       "source_location": "L1"
+    },
+    {
+      "id": "docs_cheatsheets_05_tools_10_pip_freeze_environment_snapshot",
+      "label": "10. pip freeze \u2014 environment snapshot",
+      "_origin": "ast",
+      "community": 18,
+      "community_name": "Other Tools Cheatsheet",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "10. pip freeze \u2014 environment snapshot",
+      "source_file": "docs/cheatsheets/05-tools.md",
+      "source_location": "L165"
     },
     {
       "id": "docs_cheatsheets_05_tools_1_tshark_wireshark_cli_packet_capture_metrics_extraction",
@@ -1285,7 +1225,7 @@
       "node_kind": "heading",
       "norm_label": "5. awk \u2014 inline math (the pipeline's calculator)",
       "source_file": "docs/cheatsheets/05-tools.md",
-      "source_location": "L91"
+      "source_location": "L93"
     },
     {
       "id": "docs_cheatsheets_05_tools_6_grep_pattern_filtering",
@@ -1297,7 +1237,7 @@
       "node_kind": "heading",
       "norm_label": "6. grep \u2014 pattern filtering",
       "source_file": "docs/cheatsheets/05-tools.md",
-      "source_location": "L100"
+      "source_location": "L102"
     },
     {
       "id": "docs_cheatsheets_05_tools_7_tr_seq_date_timeout_stat",
@@ -1309,31 +1249,31 @@
       "node_kind": "heading",
       "norm_label": "7. tr / seq / date / timeout / stat",
       "source_file": "docs/cheatsheets/05-tools.md",
-      "source_location": "L109"
+      "source_location": "L111"
     },
     {
-      "id": "docs_cheatsheets_05_tools_8_apk_alpine_package_manager",
-      "label": "8. apk (Alpine package manager)",
+      "id": "docs_cheatsheets_05_tools_8_coreutils_used_across_the_lab",
+      "label": "8. Coreutils used across the lab",
       "_origin": "ast",
       "community": 18,
       "community_name": "Other Tools Cheatsheet",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "8. apk (alpine package manager)",
+      "norm_label": "8. coreutils used across the lab",
       "source_file": "docs/cheatsheets/05-tools.md",
-      "source_location": "L122"
+      "source_location": "L124"
     },
     {
-      "id": "docs_cheatsheets_05_tools_9_pip_freeze_environment_snapshot",
-      "label": "9. pip freeze \u2014 environment snapshot",
+      "id": "docs_cheatsheets_05_tools_9_apk_alpine_package_manager",
+      "label": "9. apk (Alpine package manager)",
       "_origin": "ast",
       "community": 18,
       "community_name": "Other Tools Cheatsheet",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "9. pip freeze \u2014 environment snapshot",
+      "norm_label": "9. apk (alpine package manager)",
       "source_file": "docs/cheatsheets/05-tools.md",
-      "source_location": "L140"
+      "source_location": "L147"
     },
     {
       "id": "docs_cheatsheets_05_tools_live_capture_lab_scripts_run_benchmark_sh_69_73",
@@ -1372,6 +1312,18 @@
       "source_location": "L1"
     },
     {
+      "id": "docs_cheatsheets_06_python_1_module_map",
+      "label": "1. Module map",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "Python Cheatsheet \u2014 The Analysis Codebase",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "1. module map",
+      "source_file": "docs/cheatsheets/06-python.md",
+      "source_location": "L7"
+    },
+    {
       "id": "docs_cheatsheets_06_python_2_cli_surface",
       "label": "2. CLI surface",
       "_origin": "ast",
@@ -1393,7 +1345,7 @@
       "node_kind": "heading",
       "norm_label": "3. data contract (benchmark_results.csv)",
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L53"
+      "source_location": "L66"
     },
     {
       "id": "docs_cheatsheets_06_python_4_loading_common_py",
@@ -1405,19 +1357,19 @@
       "node_kind": "heading",
       "norm_label": "4. loading (`common.py`)",
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L73"
+      "source_location": "L86"
     },
     {
-      "id": "docs_cheatsheets_06_python_5_recursive_collect_and_safety_eyes_analyse_py_8_13",
-      "label": "5. Recursive `collect` and safety eyes (analyse.py:8-13)",
+      "id": "docs_cheatsheets_06_python_5_supporting_helpers_common_py",
+      "label": "5. Supporting helpers (`common.py`)",
       "_origin": "ast",
       "community": 19,
       "community_name": "Python Cheatsheet \u2014 The Analysis Codebase",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "5. recursive `collect` and safety eyes (analyse.py:8-13)",
+      "norm_label": "5. supporting helpers (`common.py`)",
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L92"
+      "source_location": "L113"
     },
     {
       "id": "docs_cheatsheets_06_python_6_report_assembly_analyse_py",
@@ -1429,7 +1381,7 @@
       "node_kind": "heading",
       "norm_label": "6. report assembly (`analyse.py`)",
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L105"
+      "source_location": "L126"
     },
     {
       "id": "docs_cheatsheets_06_python_7_io_conventions",
@@ -1441,7 +1393,7 @@
       "node_kind": "heading",
       "norm_label": "7. io conventions",
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L124"
+      "source_location": "L146"
     },
     {
       "id": "docs_cheatsheets_06_python_8_idioms_to_mimic_and_to_avoid",
@@ -1453,7 +1405,7 @@
       "node_kind": "heading",
       "norm_label": "8. idioms to mimic (and to avoid)",
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L134"
+      "source_location": "L156"
     },
     {
       "id": "docs_cheatsheets_06_python_9_subprocess_usage",
@@ -1465,7 +1417,7 @@
       "node_kind": "heading",
       "norm_label": "9. subprocess usage",
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L152"
+      "source_location": "L174"
     },
     {
       "id": "docs_cheatsheets_06_python_analyse_py_lab_scripts_analysis_analyse_py_131",
@@ -1480,14 +1432,14 @@
       "source_location": "L23"
     },
     {
-      "id": "docs_cheatsheets_06_python_extract_metrics_py_13_positional_args",
-      "label": "extract_metrics.py (13 positional args)",
+      "id": "docs_cheatsheets_06_python_extract_metrics_py_12_positional_args",
+      "label": "extract_metrics.py (12 positional args)",
       "_origin": "ast",
       "community": 19,
       "community_name": "Python Cheatsheet \u2014 The Analysis Codebase",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "extract_metrics.py (13 positional args)",
+      "norm_label": "extract_metrics.py (12 positional args)",
       "source_file": "docs/cheatsheets/06-python.md",
       "source_location": "L44"
     },
@@ -1537,6 +1489,28 @@
       "source_location": "L1"
     },
     {
+      "id": "lab_scripts_analysis_stats_py_dataframe",
+      "label": "DataFrame",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "code",
+      "norm_label": "dataframe",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "lab_scripts_analysis_stats_py_path",
+      "label": "Path",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "code",
+      "norm_label": "path",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
       "id": "ndarray",
       "label": "ndarray",
       "_origin": "ast",
@@ -1548,6 +1522,41 @@
       "source_location": ""
     },
     {
+      "id": "series",
+      "label": "Series",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "code",
+      "norm_label": "series",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "docs_cheatsheets_08_statistics_10_implementation_notes_stats_py",
+      "label": "10. Implementation notes (`stats.py`)",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "10. implementation notes (`stats.py`)",
+      "source_file": "docs/cheatsheets/08-statistics.md",
+      "source_location": "L153"
+    },
+    {
+      "id": "docs_cheatsheets_08_statistics_2_descriptives_common_py_summary_stats_py_build_resume",
+      "label": "2. Descriptives (`common.py:summary`, stats.py `build_resume`)",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2. descriptives (`common.py:summary`, stats.py `build_resume`)",
+      "source_file": "docs/cheatsheets/08-statistics.md",
+      "source_location": "L25"
+    },
+    {
       "id": "lab_scripts_analysis_common_rationale_1",
       "label": "Chargement et statistiques descriptives du benchmark TLS 1.3.",
       "_origin": "ast",
@@ -1557,6 +1566,17 @@
       "norm_label": "chargement et statistiques descriptives du benchmark tls 1.3.",
       "source_file": "lab/scripts/analysis/common.py",
       "source_location": "L1"
+    },
+    {
+      "id": "lab_scripts_analysis_common_rationale_50",
+      "label": "Statistiques descriptives d'une s\u00e9rie (NaN-safe).",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "rationale",
+      "norm_label": "statistiques descriptives d'une serie (nan-safe).",
+      "source_file": "lab/scripts/analysis/common.py",
+      "source_location": "L50"
     },
     {
       "id": "lab_scripts_analysis_common_rationale_69",
@@ -1603,6 +1623,73 @@
       "source_location": "L1"
     },
     {
+      "id": "lab_scripts_analysis_stats_rationale_121",
+      "label": "Deux modeles OLS design-aware, resultats en texte.",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "rationale",
+      "norm_label": "deux modeles ols design-aware, resultats en texte.",
+      "source_file": "lab/scripts/analysis/stats.py",
+      "source_location": "L121"
+    },
+    {
+      "id": "lab_scripts_analysis_stats_rationale_146",
+      "label": "Moyennes par phase pour les conditions 0/0 et 100/0 \u2014 appui des figures.",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "rationale",
+      "norm_label": "moyennes par phase pour les conditions 0/0 et 100/0 \u2014 appui des figures.",
+      "source_file": "lab/scripts/analysis/stats.py",
+      "source_location": "L146"
+    },
+    {
+      "id": "lab_scripts_analysis_stats_rationale_22",
+      "label": "Resume par (algo, delay, loss) pour e2e_ms, tls_handshake_ms et ressources.",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "rationale",
+      "norm_label": "resume par (algo, delay, loss) pour e2e_ms, tls_handshake_ms et ressources.",
+      "source_file": "lab/scripts/analysis/stats.py",
+      "source_location": "L22"
+    },
+    {
+      "id": "lab_scripts_analysis_stats_rationale_56",
+      "label": "Resume agrege par algorithme : metriques ressource (memoire, CPU).",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "rationale",
+      "norm_label": "resume agrege par algorithme : metriques ressource (memoire, cpu).",
+      "source_file": "lab/scripts/analysis/stats.py",
+      "source_location": "L56"
+    },
+    {
+      "id": "lab_scripts_analysis_stats_rationale_84",
+      "label": "Tests apparies hybride - classique sur e2e_ms, tls_handshake_ms et metriques\u2026",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stats.py",
+      "file_type": "rationale",
+      "norm_label": "tests apparies hybride - classique sur e2e_ms, tls_handshake_ms et metriques...",
+      "source_file": "lab/scripts/analysis/stats.py",
+      "source_location": "L84"
+    },
+    {
+      "id": "docs_cheatsheets_02_podman",
+      "label": "02-podman.md",
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "Podman Cheatsheet",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "02-podman.md",
+      "source_file": "docs/cheatsheets/02-podman.md",
+      "source_location": "L1"
+    },
+    {
       "id": "docs_cheatsheets_02_podman_1_quick_reference",
       "label": "1. Quick reference",
       "_origin": "ast",
@@ -1624,7 +1711,7 @@
       "node_kind": "heading",
       "norm_label": "2. builds",
       "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L28"
+      "source_location": "L32"
     },
     {
       "id": "docs_cheatsheets_02_podman_3_running_containers",
@@ -1636,7 +1723,7 @@
       "node_kind": "heading",
       "norm_label": "3. running containers",
       "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L44"
+      "source_location": "L48"
     },
     {
       "id": "docs_cheatsheets_02_podman_4_volume_flags_selinux_is_everywhere_on_fedora",
@@ -1648,7 +1735,7 @@
       "node_kind": "heading",
       "norm_label": "4. volume flags (selinux is everywhere on fedora)",
       "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L67"
+      "source_location": "L71"
     },
     {
       "id": "docs_cheatsheets_02_podman_5_podman_compose_yml_reference",
@@ -1660,7 +1747,7 @@
       "node_kind": "heading",
       "norm_label": "5. `podman-compose.yml` reference",
       "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L76"
+      "source_location": "L80"
     },
     {
       "id": "docs_cheatsheets_02_podman_6_capabilities",
@@ -1672,7 +1759,7 @@
       "node_kind": "heading",
       "norm_label": "6. capabilities",
       "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L109"
+      "source_location": "L113"
     },
     {
       "id": "docs_cheatsheets_02_podman_7_rootless_specifics",
@@ -1684,7 +1771,7 @@
       "node_kind": "heading",
       "norm_label": "7. rootless specifics",
       "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L118"
+      "source_location": "L122"
     },
     {
       "id": "docs_cheatsheets_02_podman_8_images_what_they_contain",
@@ -1696,7 +1783,7 @@
       "node_kind": "heading",
       "norm_label": "8. images: what they contain",
       "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L127"
+      "source_location": "L131"
     },
     {
       "id": "docs_cheatsheets_02_podman_podman_cheatsheet",
@@ -1711,100 +1798,196 @@
       "source_location": "L1"
     },
     {
-      "id": "docs_cheatsheets_03_openssl",
-      "label": "03-openssl.md",
+      "id": "docs_cheatsheets_01_bash_10_grep_tr_seq_date_timeout_stat_the_everyday_tools",
+      "label": "10. grep/tr/seq/date/timeout/stat \u2014 the everyday tools",
       "_origin": "ast",
       "community": 21,
-      "community_name": "OpenSSL Cheatsheet",
+      "community_name": "Bash Cheatsheet",
       "file_type": "document",
-      "node_kind": "page",
-      "norm_label": "03-openssl.md",
-      "source_file": "docs/cheatsheets/03-openssl.md",
+      "node_kind": "heading",
+      "norm_label": "10. grep/tr/seq/date/timeout/stat \u2014 the everyday tools",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L180"
+    },
+    {
+      "id": "docs_cheatsheets_01_bash_11_security_hygiene_in_cert_generation",
+      "label": "11. Security hygiene in cert generation",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "Bash Cheatsheet",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "11. security hygiene in cert generation",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L195"
+    },
+    {
+      "id": "docs_cheatsheets_01_bash_12_function_style_guards",
+      "label": "12. Function-style guards",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "Bash Cheatsheet",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "12. function-style guards",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L203"
+    },
+    {
+      "id": "docs_cheatsheets_01_bash_1_boilerplate_and_strict_mode",
+      "label": "1. Boilerplate and strict mode",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "Bash Cheatsheet",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "1. boilerplate and strict mode",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L6"
+    },
+    {
+      "id": "docs_cheatsheets_01_bash_2_command_existence_guards",
+      "label": "2. Command existence guards",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "Bash Cheatsheet",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "2. command existence guards",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L68"
+    },
+    {
+      "id": "docs_cheatsheets_01_bash_3_cleanup_traps_the_crucial_pattern",
+      "label": "3. Cleanup traps (the crucial pattern)",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "Bash Cheatsheet",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "3. cleanup traps (the crucial pattern)",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L82"
+    },
+    {
+      "id": "docs_cheatsheets_01_bash_4_provider_selection_explicitly_rejecting_a_fallback",
+      "label": "4. Provider selection (explicitly rejecting a fallback)",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "Bash Cheatsheet",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "4. provider selection (explicitly rejecting a fallback)",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L98"
+    },
+    {
+      "id": "docs_cheatsheets_01_bash_5_silent_cleanup_of_previous_run_resources",
+      "label": "5. Silent cleanup of previous run resources",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "Bash Cheatsheet",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "5. silent cleanup of previous run resources",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L115"
+    },
+    {
+      "id": "docs_cheatsheets_01_bash_6_liveness_probe_loop",
+      "label": "6. Liveness probe loop",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "Bash Cheatsheet",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "6. liveness probe loop",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L125"
+    },
+    {
+      "id": "docs_cheatsheets_01_bash_7_repeat_run_loop_with_progress_display",
+      "label": "7. Repeat-run loop with progress display",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "Bash Cheatsheet",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "7. repeat-run loop with progress display",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L142"
+    },
+    {
+      "id": "docs_cheatsheets_01_bash_8_reading_a_delimited_file_into_variables",
+      "label": "8. Reading a delimited file into variables",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "Bash Cheatsheet",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "8. reading a delimited file into variables",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L164"
+    },
+    {
+      "id": "docs_cheatsheets_01_bash_9_awk_one_liners_inline_math_ms_conversion",
+      "label": "9. awk one-liners (inline math / ms conversion)",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "Bash Cheatsheet",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "9. awk one-liners (inline math / ms conversion)",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L172"
+    },
+    {
+      "id": "docs_cheatsheets_01_bash_bash_cheatsheet",
+      "label": "Bash Cheatsheet",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "Bash Cheatsheet",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "bash cheatsheet",
+      "source_file": "docs/cheatsheets/01-bash.md",
       "source_location": "L1"
     },
     {
-      "id": "docs_cheatsheets_03_openssl_1_quick_reference",
-      "label": "1. Quick reference",
+      "id": "docs_cheatsheets_01_bash_core_shell_builtins_used_in_the_lab",
+      "label": "Core shell builtins used in the lab",
       "_origin": "ast",
       "community": 21,
-      "community_name": "OpenSSL Cheatsheet",
+      "community_name": "Bash Cheatsheet",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "1. quick reference",
-      "source_file": "docs/cheatsheets/03-openssl.md",
-      "source_location": "L11"
+      "norm_label": "core shell builtins used in the lab",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L24"
     },
     {
-      "id": "docs_cheatsheets_03_openssl_2_certificate_generation_lab_certs_setup_certs_sh",
-      "label": "2. Certificate generation (`lab/certs/setup_certs.sh`)",
+      "id": "docs_cheatsheets_01_bash_redirections_and_process_plumbing_used",
+      "label": "Redirections and process plumbing used",
       "_origin": "ast",
       "community": 21,
-      "community_name": "OpenSSL Cheatsheet",
+      "community_name": "Bash Cheatsheet",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "2. certificate generation (`lab/certs/setup_certs.sh`)",
-      "source_file": "docs/cheatsheets/03-openssl.md",
-      "source_location": "L23"
+      "norm_label": "redirections and process plumbing used",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L46"
     },
     {
-      "id": "docs_cheatsheets_03_openssl_3_tls_1_3_server_s_server",
-      "label": "3. TLS 1.3 server ($s_server)",
+      "id": "docs_cheatsheets_01_bash_string_numeric_file_tests_used",
+      "label": "String / numeric / file tests used",
       "_origin": "ast",
       "community": 21,
-      "community_name": "OpenSSL Cheatsheet",
+      "community_name": "Bash Cheatsheet",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "3. tls 1.3 server ($s_server)",
-      "source_file": "docs/cheatsheets/03-openssl.md",
-      "source_location": "L77"
-    },
-    {
-      "id": "docs_cheatsheets_03_openssl_4_benchmark_client_s_client",
-      "label": "4. Benchmark client ($s_client)",
-      "_origin": "ast",
-      "community": 21,
-      "community_name": "OpenSSL Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "4. benchmark client ($s_client)",
-      "source_file": "docs/cheatsheets/03-openssl.md",
-      "source_location": "L99"
-    },
-    {
-      "id": "docs_cheatsheets_03_openssl_5_group_capability_checks",
-      "label": "5. Group / capability checks",
-      "_origin": "ast",
-      "community": 21,
-      "community_name": "OpenSSL Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "5. group / capability checks",
-      "source_file": "docs/cheatsheets/03-openssl.md",
-      "source_location": "L126"
-    },
-    {
-      "id": "docs_cheatsheets_03_openssl_6_what_the_project_deliberately_does_not_use",
-      "label": "6. What the project deliberately does NOT use",
-      "_origin": "ast",
-      "community": 21,
-      "community_name": "OpenSSL Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "6. what the project deliberately does not use",
-      "source_file": "docs/cheatsheets/03-openssl.md",
-      "source_location": "L139"
-    },
-    {
-      "id": "docs_cheatsheets_03_openssl_openssl_cheatsheet",
-      "label": "OpenSSL Cheatsheet",
-      "_origin": "ast",
-      "community": 21,
-      "community_name": "OpenSSL Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "openssl cheatsheet",
-      "source_file": "docs/cheatsheets/03-openssl.md",
-      "source_location": "L1"
+      "norm_label": "string / numeric / file tests used",
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L57"
     },
     {
       "id": "docs_cheatsheets_04_tc",
@@ -1938,7 +2121,7 @@
       "node_kind": "heading",
       "norm_label": "coverage of the set",
       "source_file": "docs/cheatsheets/00-COVER.md",
-      "source_location": "L36"
+      "source_location": "L37"
     },
     {
       "id": "docs_cheatsheets_00_cover_highlights_established_during_this_session",
@@ -1950,7 +2133,7 @@
       "node_kind": "heading",
       "norm_label": "highlights established during this session",
       "source_file": "docs/cheatsheets/00-COVER.md",
-      "source_location": "L50"
+      "source_location": "L51"
     },
     {
       "id": "docs_cheatsheets_00_cover_what_this_project_is",
@@ -1988,51 +2171,6 @@
       "source_location": "L1"
     },
     {
-      "id": "lab_scripts_analysis_stats_py_dataframe",
-      "label": "DataFrame",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "code",
-      "norm_label": "dataframe",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "lab_scripts_analysis_stats_py_path",
-      "label": "Path",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "code",
-      "norm_label": "path",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "series",
-      "label": "Series",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "code",
-      "norm_label": "series",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "docs_cheatsheets_08_statistics_10_implementation_notes_stats_py",
-      "label": "10. Implementation notes (`stats.py`)",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "10. implementation notes (`stats.py`)",
-      "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L123"
-    },
-    {
       "id": "docs_cheatsheets_08_statistics_1_notation_and_the_data_model",
       "label": "1. Notation and the data model",
       "_origin": "ast",
@@ -2045,18 +2183,6 @@
       "source_location": "L7"
     },
     {
-      "id": "docs_cheatsheets_08_statistics_2_descriptives_common_py_summary_stats_py_build_resume",
-      "label": "2. Descriptives (`common.py:summary`, stats.py `build_resume`)",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "2. descriptives (`common.py:summary`, stats.py `build_resume`)",
-      "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L25"
-    },
-    {
       "id": "docs_cheatsheets_08_statistics_3_paired_comparison_mathrm_x25519_vs_mathrm_x25519mlkem768",
       "label": "3. Paired comparison ($\\mathrm{X25519}$ vs $\\mathrm{X25519MLKEM768}$)",
       "_origin": "ast",
@@ -2066,7 +2192,7 @@
       "node_kind": "heading",
       "norm_label": "3. paired comparison ($\\mathrm{x25519}$ vs $\\mathrm{x25519mlkem768}$)",
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L35"
+      "source_location": "L38"
     },
     {
       "id": "docs_cheatsheets_08_statistics_4_multiple_testing_correction_statsmodels_stats_multitest_multipletests",
@@ -2078,7 +2204,7 @@
       "node_kind": "heading",
       "norm_label": "4. multiple-testing correction (`statsmodels.stats.multitest.multipletests`)",
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L61"
+      "source_location": "L66"
     },
     {
       "id": "docs_cheatsheets_08_statistics_5_regression_models_stats_py_build_regressions",
@@ -2090,31 +2216,31 @@
       "node_kind": "heading",
       "norm_label": "5. regression models (`stats.py:build_regressions`)",
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L73"
+      "source_location": "L79"
     },
     {
-      "id": "docs_cheatsheets_08_statistics_6_phase_decomposition_per_phase",
-      "label": "6. Phase decomposition (per phase)",
+      "id": "docs_cheatsheets_08_statistics_6_phase_decomposition_stats_py_phase_decomposition",
+      "label": "6. Phase decomposition (`stats.py:phase_decomposition`)",
       "_origin": "ast",
       "community": 5,
       "community_name": "Statistics Cheatsheet",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "6. phase decomposition (per phase)",
+      "norm_label": "6. phase decomposition (`stats.py:phase_decomposition`)",
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L85"
+      "source_location": "L110"
     },
     {
-      "id": "docs_cheatsheets_08_statistics_7_the_sanity_bench_fig7_plots_py",
-      "label": "7. The sanity bench (fig7, `plots.py`)",
+      "id": "docs_cheatsheets_08_statistics_7_the_sanity_bench_fig7_fig3_plots_py",
+      "label": "7. The sanity bench (fig7 + fig3, `plots.py`)",
       "_origin": "ast",
       "community": 5,
       "community_name": "Statistics Cheatsheet",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "7. the sanity bench (fig7, `plots.py`)",
+      "norm_label": "7. the sanity bench (fig7 + fig3, `plots.py`)",
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L95"
+      "source_location": "L122"
     },
     {
       "id": "docs_cheatsheets_08_statistics_8_resource_metrics_dormant_path",
@@ -2126,7 +2252,7 @@
       "node_kind": "heading",
       "norm_label": "8. resource metrics (dormant path)",
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L105"
+      "source_location": "L135"
     },
     {
       "id": "docs_cheatsheets_08_statistics_9_decision_rules_the_if_in_doubt_table",
@@ -2138,7 +2264,7 @@
       "node_kind": "heading",
       "norm_label": "9. decision rules (the \"if in doubt\" table)",
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L113"
+      "source_location": "L143"
     },
     {
       "id": "docs_cheatsheets_08_statistics_statistics_cheatsheet",
@@ -2151,72 +2277,6 @@
       "norm_label": "statistics cheatsheet",
       "source_file": "docs/cheatsheets/08-statistics.md",
       "source_location": "L1"
-    },
-    {
-      "id": "lab_scripts_analysis_common_rationale_50",
-      "label": "Statistiques descriptives d'une s\u00e9rie (NaN-safe).",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "rationale",
-      "norm_label": "statistiques descriptives d'une serie (nan-safe).",
-      "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L50"
-    },
-    {
-      "id": "lab_scripts_analysis_stats_rationale_121",
-      "label": "Deux modeles OLS design-aware, resultats en texte.",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "rationale",
-      "norm_label": "deux modeles ols design-aware, resultats en texte.",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L121"
-    },
-    {
-      "id": "lab_scripts_analysis_stats_rationale_146",
-      "label": "Moyennes par phase pour les conditions 0/0 et 100/0 \u2014 appui des figures.",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "rationale",
-      "norm_label": "moyennes par phase pour les conditions 0/0 et 100/0 \u2014 appui des figures.",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L146"
-    },
-    {
-      "id": "lab_scripts_analysis_stats_rationale_22",
-      "label": "Resume par (algo, delay, loss) pour e2e_ms, tls_handshake_ms et ressources.",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "rationale",
-      "norm_label": "resume par (algo, delay, loss) pour e2e_ms, tls_handshake_ms et ressources.",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L22"
-    },
-    {
-      "id": "lab_scripts_analysis_stats_rationale_56",
-      "label": "Resume agrege par algorithme : metriques ressource (memoire, CPU).",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "rationale",
-      "norm_label": "resume agrege par algorithme : metriques ressource (memoire, cpu).",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L56"
-    },
-    {
-      "id": "lab_scripts_analysis_stats_rationale_84",
-      "label": "Tests apparies hybride - classique sur e2e_ms, tls_handshake_ms et metriques\u2026",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "Statistics Cheatsheet",
-      "file_type": "rationale",
-      "norm_label": "tests apparies hybride - classique sur e2e_ms, tls_handshake_ms et metriques...",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L84"
     },
     {
       "id": "lab_scripts_run_benchmark",
@@ -3449,6 +3509,18 @@
       "type": "external"
     },
     {
+      "id": "pathlib",
+      "label": "pathlib",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "analyse.py",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "pathlib",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "platform",
       "label": "platform",
       "_origin": "semantic",
@@ -3493,18 +3565,6 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "pandas",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "pathlib",
-      "label": "pathlib",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "stats.py",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "pathlib",
       "source_file": "",
       "type": "external"
     },
@@ -5472,7 +5532,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/00-COVER.md",
-      "source_location": "L36",
+      "source_location": "L37",
       "weight": 1.0
     },
     {
@@ -5483,7 +5543,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/00-COVER.md",
-      "source_location": "L50",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -5510,7 +5570,7 @@
     },
     {
       "source": "docs_cheatsheets_00_index_project_cheatsheet_quantum_vpn_tls_1_3_benchmark",
-      "target": "docs_cheatsheets_00_index_6_facts_worth_remembering",
+      "target": "docs_cheatsheets_00_index_6_command_inventory",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -5528,6 +5588,17 @@
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/00-INDEX.md",
       "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_00_index_project_cheatsheet_quantum_vpn_tls_1_3_benchmark",
+      "target": "docs_cheatsheets_00_index_7_facts_worth_remembering",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/cheatsheets/00-INDEX.md",
+      "source_location": "L157",
       "weight": 1.0
     },
     {
@@ -5575,6 +5646,72 @@
       "weight": 1.0
     },
     {
+      "source": "docs_cheatsheets_01_bash_1_boilerplate_and_strict_mode",
+      "target": "docs_cheatsheets_01_bash_core_shell_builtins_used_in_the_lab",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_01_bash_1_boilerplate_and_strict_mode",
+      "target": "docs_cheatsheets_01_bash_redirections_and_process_plumbing_used",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L46",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_01_bash_1_boilerplate_and_strict_mode",
+      "target": "docs_cheatsheets_01_bash_string_numeric_file_tests_used",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L57",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_01_bash_bash_cheatsheet",
+      "target": "docs_cheatsheets_01_bash_5_silent_cleanup_of_previous_run_resources",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L115",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_01_bash_bash_cheatsheet",
+      "target": "docs_cheatsheets_01_bash_6_liveness_probe_loop",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L125",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_01_bash_bash_cheatsheet",
+      "target": "docs_cheatsheets_01_bash_7_repeat_run_loop_with_progress_display",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/cheatsheets/01-bash.md",
+      "source_location": "L142",
+      "weight": 1.0
+    },
+    {
       "source": "docs_cheatsheets_01_bash_bash_cheatsheet",
       "target": "docs_cheatsheets_01_bash_8_reading_a_delimited_file_into_variables",
       "relation": "contains",
@@ -5582,7 +5719,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L120",
+      "source_location": "L164",
       "weight": 1.0
     },
     {
@@ -5593,7 +5730,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L128",
+      "source_location": "L172",
       "weight": 1.0
     },
     {
@@ -5604,7 +5741,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L136",
+      "source_location": "L180",
       "weight": 1.0
     },
     {
@@ -5615,7 +5752,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L151",
+      "source_location": "L195",
       "weight": 1.0
     },
     {
@@ -5626,40 +5763,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L159",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_cheatsheets_01_bash_bash_cheatsheet",
-      "target": "docs_cheatsheets_01_bash_2_command_existence_guards",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L24",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_cheatsheets_01_bash_bash_cheatsheet",
-      "target": "docs_cheatsheets_01_bash_3_cleanup_traps_the_crucial_pattern",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L38",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_cheatsheets_01_bash_bash_cheatsheet",
-      "target": "docs_cheatsheets_01_bash_4_provider_selection_explicitly_rejecting_a_fallback",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L54",
+      "source_location": "L203",
       "weight": 1.0
     },
     {
@@ -5675,29 +5779,29 @@
     },
     {
       "source": "docs_cheatsheets_01_bash_bash_cheatsheet",
-      "target": "docs_cheatsheets_01_bash_5_silent_cleanup_of_previous_run_resources",
+      "target": "docs_cheatsheets_01_bash_2_command_existence_guards",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L71",
+      "source_location": "L68",
       "weight": 1.0
     },
     {
       "source": "docs_cheatsheets_01_bash_bash_cheatsheet",
-      "target": "docs_cheatsheets_01_bash_6_liveness_probe_loop",
+      "target": "docs_cheatsheets_01_bash_3_cleanup_traps_the_crucial_pattern",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/01-bash.md",
-      "source_location": "L81",
+      "source_location": "L82",
       "weight": 1.0
     },
     {
       "source": "docs_cheatsheets_01_bash_bash_cheatsheet",
-      "target": "docs_cheatsheets_01_bash_7_repeat_run_loop_with_progress_display",
+      "target": "docs_cheatsheets_01_bash_4_provider_selection_explicitly_rejecting_a_fallback",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -5725,7 +5829,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L109",
+      "source_location": "L113",
       "weight": 1.0
     },
     {
@@ -5736,7 +5840,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L118",
+      "source_location": "L122",
       "weight": 1.0
     },
     {
@@ -5747,7 +5851,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L127",
+      "source_location": "L131",
       "weight": 1.0
     },
     {
@@ -5758,7 +5862,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L28",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -5769,18 +5873,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L44",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_cheatsheets_02_podman_podman_cheatsheet",
-      "target": "docs_cheatsheets_02_podman_4_volume_flags_selinux_is_everywhere_on_fedora",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L67",
+      "source_location": "L48",
       "weight": 1.0
     },
     {
@@ -5796,13 +5889,24 @@
     },
     {
       "source": "docs_cheatsheets_02_podman_podman_cheatsheet",
+      "target": "docs_cheatsheets_02_podman_4_volume_flags_selinux_is_everywhere_on_fedora",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/cheatsheets/02-podman.md",
+      "source_location": "L71",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_02_podman_podman_cheatsheet",
       "target": "docs_cheatsheets_02_podman_5_podman_compose_yml_reference",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/02-podman.md",
-      "source_location": "L76",
+      "source_location": "L80",
       "weight": 1.0
     },
     {
@@ -6000,7 +6104,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/05-tools.md",
-      "source_location": "L100",
+      "source_location": "L102",
       "weight": 1.0
     },
     {
@@ -6011,29 +6115,40 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/05-tools.md",
-      "source_location": "L109",
+      "source_location": "L111",
       "weight": 1.0
     },
     {
       "source": "docs_cheatsheets_05_tools_other_tools_cheatsheet",
-      "target": "docs_cheatsheets_05_tools_8_apk_alpine_package_manager",
+      "target": "docs_cheatsheets_05_tools_8_coreutils_used_across_the_lab",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/05-tools.md",
-      "source_location": "L122",
+      "source_location": "L124",
       "weight": 1.0
     },
     {
       "source": "docs_cheatsheets_05_tools_other_tools_cheatsheet",
-      "target": "docs_cheatsheets_05_tools_9_pip_freeze_environment_snapshot",
+      "target": "docs_cheatsheets_05_tools_9_apk_alpine_package_manager",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/05-tools.md",
-      "source_location": "L140",
+      "source_location": "L147",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_05_tools_other_tools_cheatsheet",
+      "target": "docs_cheatsheets_05_tools_10_pip_freeze_environment_snapshot",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/cheatsheets/05-tools.md",
+      "source_location": "L165",
       "weight": 1.0
     },
     {
@@ -6088,7 +6203,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/05-tools.md",
-      "source_location": "L91",
+      "source_location": "L93",
       "weight": 1.0
     },
     {
@@ -6115,7 +6230,7 @@
     },
     {
       "source": "docs_cheatsheets_06_python_2_cli_surface",
-      "target": "docs_cheatsheets_06_python_extract_metrics_py_13_positional_args",
+      "target": "docs_cheatsheets_06_python_extract_metrics_py_12_positional_args",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6126,13 +6241,24 @@
     },
     {
       "source": "docs_cheatsheets_06_python_python_cheatsheet_the_analysis_codebase",
+      "target": "docs_cheatsheets_06_python_5_supporting_helpers_common_py",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/cheatsheets/06-python.md",
+      "source_location": "L113",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_06_python_python_cheatsheet_the_analysis_codebase",
       "target": "docs_cheatsheets_06_python_6_report_assembly_analyse_py",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L105",
+      "source_location": "L126",
       "weight": 1.0
     },
     {
@@ -6143,7 +6269,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L124",
+      "source_location": "L146",
       "weight": 1.0
     },
     {
@@ -6154,7 +6280,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L134",
+      "source_location": "L156",
       "weight": 1.0
     },
     {
@@ -6165,7 +6291,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L152",
+      "source_location": "L174",
       "weight": 1.0
     },
     {
@@ -6187,7 +6313,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L53",
+      "source_location": "L66",
       "weight": 1.0
     },
     {
@@ -6209,18 +6335,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L73",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_cheatsheets_06_python_python_cheatsheet_the_analysis_codebase",
-      "target": "docs_cheatsheets_06_python_5_recursive_collect_and_safety_eyes_analyse_py_8_13",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L92",
+      "source_location": "L86",
       "weight": 1.0
     },
     {
@@ -6236,13 +6351,24 @@
     },
     {
       "source": "docs_cheatsheets_07_python_libraries_python_libraries_cheatsheet",
+      "target": "docs_cheatsheets_07_python_libraries_6_matplotlib_figures",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/cheatsheets/07-python-libraries.md",
+      "source_location": "L101",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_07_python_libraries_python_libraries_cheatsheet",
       "target": "docs_cheatsheets_07_python_libraries_7_common_api_mistakes_to_avoid",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/07-python-libraries.md",
-      "source_location": "L109",
+      "source_location": "L125",
       "weight": 1.0
     },
     {
@@ -6264,29 +6390,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/07-python-libraries.md",
-      "source_location": "L40",
+      "source_location": "L46",
       "weight": 1.0
     },
     {
       "source": "docs_cheatsheets_07_python_libraries_python_libraries_cheatsheet",
-      "target": "docs_cheatsheets_07_python_libraries_4_scipy_tests",
+      "target": "docs_cheatsheets_07_python_libraries_4_scipy_tests_and_intervals",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/07-python-libraries.md",
-      "source_location": "L53",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_cheatsheets_07_python_libraries_python_libraries_cheatsheet",
-      "target": "docs_cheatsheets_07_python_libraries_5_statsmodels_models_and_multi_test_correction",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/cheatsheets/07-python-libraries.md",
-      "source_location": "L67",
+      "source_location": "L62",
       "weight": 1.0
     },
     {
@@ -6302,13 +6417,13 @@
     },
     {
       "source": "docs_cheatsheets_07_python_libraries_python_libraries_cheatsheet",
-      "target": "docs_cheatsheets_07_python_libraries_6_matplotlib_figures",
+      "target": "docs_cheatsheets_07_python_libraries_5_statsmodels_models_and_multi_test_correction",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/07-python-libraries.md",
-      "source_location": "L93",
+      "source_location": "L74",
       "weight": 1.0
     },
     {
@@ -6324,13 +6439,35 @@
     },
     {
       "source": "docs_cheatsheets_08_statistics_statistics_cheatsheet",
+      "target": "docs_cheatsheets_08_statistics_6_phase_decomposition_stats_py_phase_decomposition",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/cheatsheets/08-statistics.md",
+      "source_location": "L110",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_08_statistics_statistics_cheatsheet",
+      "target": "docs_cheatsheets_08_statistics_7_the_sanity_bench_fig7_fig3_plots_py",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/cheatsheets/08-statistics.md",
+      "source_location": "L122",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_08_statistics_statistics_cheatsheet",
       "target": "docs_cheatsheets_08_statistics_8_resource_metrics_dormant_path",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L105",
+      "source_location": "L135",
       "weight": 1.0
     },
     {
@@ -6341,7 +6478,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L113",
+      "source_location": "L143",
       "weight": 1.0
     },
     {
@@ -6352,7 +6489,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L123",
+      "source_location": "L153",
       "weight": 1.0
     },
     {
@@ -6374,7 +6511,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L35",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -6385,7 +6522,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L61",
+      "source_location": "L66",
       "weight": 1.0
     },
     {
@@ -6407,29 +6544,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L73",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_cheatsheets_08_statistics_statistics_cheatsheet",
-      "target": "docs_cheatsheets_08_statistics_6_phase_decomposition_per_phase",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L85",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_cheatsheets_08_statistics_statistics_cheatsheet",
-      "target": "docs_cheatsheets_08_statistics_7_the_sanity_bench_fig7_plots_py",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L95",
+      "source_location": "L79",
       "weight": 1.0
     },
     {
@@ -7280,7 +7395,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_cheatsheets_00_index_6_facts_worth_remembering",
+      "source": "docs_cheatsheets_00_index_7_facts_worth_remembering",
       "target": "lab_scripts_analysis_stats_has_resource",
       "relation": "references",
       "_origin": "ast",
@@ -7288,7 +7403,7 @@
       "confidence_score": 0.95,
       "context": "_has_resource()",
       "source_file": "docs/cheatsheets/00-INDEX.md",
-      "source_location": "L127",
+      "source_location": "L162",
       "weight": 1.0
     },
     {
@@ -7300,7 +7415,7 @@
       "confidence_score": 0.95,
       "context": "_has_resource()",
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L107",
+      "source_location": "L137",
       "weight": 1.0
     },
     {
@@ -7312,7 +7427,7 @@
       "confidence_score": 0.95,
       "context": "_save",
       "source_file": "docs/cheatsheets/06-python.md",
-      "source_location": "L130",
+      "source_location": "L152",
       "weight": 1.0
     },
     {
@@ -7324,7 +7439,7 @@
       "confidence_score": 0.95,
       "context": "build_paired_tests",
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L128",
+      "source_location": "L158",
       "weight": 1.0
     },
     {
@@ -7336,7 +7451,7 @@
       "confidence_score": 0.95,
       "context": "build_regressions",
       "source_file": "docs/cheatsheets/08-statistics.md",
-      "source_location": "L128",
+      "source_location": "L160",
       "weight": 1.0
     },
     {
@@ -7352,6 +7467,42 @@
       "weight": 1.0
     },
     {
+      "source": "docs_cheatsheets_07_python_libraries_6_matplotlib_figures",
+      "target": "lab_scripts_analysis_plots_fig10_delta_memoire",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "context": "fig10_delta_memoire",
+      "source_file": "docs/cheatsheets/07-python-libraries.md",
+      "source_location": "L121",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_07_python_libraries_6_matplotlib_figures",
+      "target": "lab_scripts_analysis_plots_fig1_violin",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "context": "fig1_violin",
+      "source_file": "docs/cheatsheets/07-python-libraries.md",
+      "source_location": "L121",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_08_statistics_6_phase_decomposition_stats_py_phase_decomposition",
+      "target": "lab_scripts_analysis_plots_fig5_phases",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "context": "fig5_phases",
+      "source_file": "docs/cheatsheets/08-statistics.md",
+      "source_location": "L118",
+      "weight": 1.0
+    },
+    {
       "source": "docs_cheatsheets_04_tc_6_why_netem_for_this_benchmark",
       "target": "lab_scripts_analysis_plots_fig7_sanity",
       "relation": "references",
@@ -7361,6 +7512,18 @@
       "context": "fig7_sanity",
       "source_file": "docs/cheatsheets/04-tc.md",
       "source_location": "L78",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_08_statistics_7_the_sanity_bench_fig7_fig3_plots_py",
+      "target": "lab_scripts_analysis_plots_fig7_sanity",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "context": "fig7_sanity",
+      "source_file": "docs/cheatsheets/08-statistics.md",
+      "source_location": "L130",
       "weight": 1.0
     },
     {
@@ -7385,6 +7548,18 @@
       "context": "main()",
       "source_file": "docs/cheatsheets/06-python.md",
       "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_cheatsheets_08_statistics_2_descriptives_common_py_summary_stats_py_build_resume",
+      "target": "lab_scripts_analysis_common_summary",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "context": "summary()",
+      "source_file": "docs/cheatsheets/08-statistics.md",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -8488,5 +8663,5 @@
       "source_file": ".claude/skills/graphify/SKILL.md"
     }
   ],
-  "built_at_commit": "01c9371d7fb7796f4f79316f4abdf925f7b4a121"
+  "built_at_commit": "fed5d457a4eb76249d5d0a3db90c82cf4ed824ee"
 }

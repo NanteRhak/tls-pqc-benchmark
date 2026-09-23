@@ -1,1 +1,26 @@
-{"0": "Analysis Scripts", "1": "Analysis Pipeline", "2": "Statistical Methods", "3": "Post-Quantum Cryptography", "4": "Benchmark Metrics", "5": "Statistical Analysis", "6": "Performance Metrics", "7": "Graphify Infrastructure", "8": "Lab Scripts", "9": "OpenCode Plugins", "10": "OpenCode Config", "11": "Project Config", "12": "Lab Analysis", "13": "OS Reference", "14": "Benchmark Docs", "15": "Lab Readme", "16": "Podman Config"}
+{
+  "0": "plots.py",
+  "1": "analyse.py",
+  "2": "stats.py",
+  "3": "X25519MLKEM768",
+  "4": "extract_metrics.py",
+  "5": "Statistics Cheatsheet",
+  "6": "run_benchmark.sh",
+  "7": "graphify",
+  "8": "setup_certs.sh script",
+  "9": "graphify.js",
+  "10": "opencode.json",
+  "11": "AGENTS.md",
+  "12": "run_analysis.sh",
+  "13": "Fedora 44",
+  "14": "benchmark.md",
+  "15": "lab/README.md",
+  "16": "podman-compose.yml",
+  "17": "Bash Cheatsheet",
+  "18": "Other Tools Cheatsheet",
+  "19": "Python Cheatsheet — The Analysis Codebase",
+  "20": "Podman Cheatsheet",
+  "21": "OpenSSL Cheatsheet",
+  "22": "tc / netem Cheatsheet",
+  "23": "Work Summary"
+}
