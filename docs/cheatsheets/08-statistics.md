@@ -24,39 +24,44 @@ $$(d, \ell) \in \{ (0,0), (20,0), (50, \ell), (100, \ell) \}, \quad \ell \in \{0
 
 ## 2. Descriptives (`common.py:summary`, stats.py `build_resume`)
 
-Per cell ($i$) and per algorithm, computed with pandas `agg`:
+Per cell ($i$) and per algorithm, computed with `summary()` (NaN-safe):
 
-$$\bar{y}_{i} = \mathrm{mean}(y),\quad m_{i} = \mathrm{median}(y),\quad s_{i} = \mathrm{std}(y),\quad n_{i},\quad \mathrm{min},\ \mathrm{max}$$
+$$\bar{y}_{i} = \mathrm{mean}(y),\quad \tilde{y}_{i} = \mathrm{median}(y),\quad s_{i} = \mathrm{std}(y;\; \mathrm{ddof}=1),\quad n_{i}$$
 
-Coefficient of variation:
+with the standard error and Student-$\mathrm{t}$ CI on the mean:
 
-$$\mathrm{CV}_{i} = \frac{s_{i}}{\bar{y}_{i}}$$
+$$\mathrm{SE}_{i} = \frac{s_{i}}{\sqrt{n_{i}}}, \qquad \mathrm{CI}_{95} = \bar{y}_{i} \pm t_{0.975,\, n_{i}-1}\cdot \mathrm{SE}_{i}$$
+
+and the IQR $= Q_{3}-Q_{1}$. Reported for every (algo, delay, loss) cell for
+`e2e_ms` and `tls_handshake_ms` (`resume_conditions.csv`).
 
 ## 3. Paired comparison ($\mathrm{X25519}$ vs $\mathrm{X25519MLKEM768}$)
 
 Paired within cell: run $r$ of X25519 is paired with run $r$ of the hybrid in
-the **same** cell (same $d$, same $\ell$).
+the **same** cell (same $d$, same $\ell$). All tests are two-sided and use the
+**hybrid-minus-classical** difference:
 
-For each metric, each cell, and each test:
+$$D_{r} = y^{\mathrm{X25519MLKEM768}}_{r} - y^{\mathrm{X25519}}_{r}$$
 
-**Paired Student t-test** (`scipy.stats.ttest_rel`):
+**Paired Student t-test** (`scipy.stats.ttest_rel`, stats.py:99):
 
-$$t = \frac{\bar{D}}{\,s_{D}/\sqrt{n_{D}}\,}, \qquad D_{r} = y^{\mathrm{X25519}}_{r} - y^{\mathrm{X25519MLKEM768}}_{r},\quad \mathrm{ddf} = n_{D} - 1$$
+$$t = \frac{\bar{D}}{\,s_{D}/\sqrt{n_{D}}\,}, \qquad \mathrm{df} = n_{D} - 1, \qquad H_0:\; \mu_{D}=0$$
 
-**Wilcoxon signed-rank test** (`scipy.stats.wilcoxon`) — nonparametric fallback
-for small $n$ / non-normality:
+**Wilcoxon signed-rank test** (`scipy.stats.wilcoxon`, stats.py:100) — the
+nonparametric companion, computed on the same differences:
 
 $$W = \sum_{r} \operatorname{sgn}(D_{r})\, R_{|D_{r}|}$$
 
-**Effect size (paired Cohen's d)** (`common.py`):
+**Effect size (paired Cohen's d)** (`common.py:paired_cohens_d`):
 
-$$d = \frac{\bar{D}}{s_{D}},\qquad s_{D} = \sqrt{\tfrac{1}{n_{D}-1}\sum (D_{r}-\bar{D})^{2}}$$
+$$d = \frac{\bar{D}}{s_{D}}, \qquad s_{D} = \sqrt{\tfrac{1}{n_{D}-1}\sum_{r}(D_{r}-\bar{D})^{2}}$$
 
 Convention: $d = 0.2/0.5/0.8$ → small / medium / large.
 
-**Bootstrap 95% CI of the mean difference** (5000 resamples):
+**Student-t 95% CI of the mean difference** (same formula as §2, applied to the
+$D_{r}$; `scipy.stats.t.interval` in plots.py:94,331):
 
-$$\mathrm{CI}_{95}(\bar{D}) = \big[\, P_{2.5}(\bar{D}^{*}),\; P_{97.5}(\bar{D}^{*})\,\big]$$
+$$\mathrm{CI}_{95}(\bar{D}) = \bar{D} \pm t_{0.975,\, n_{D}-1}\cdot \frac{s_{D}}{\sqrt{n_{D}}}$$
 
 ## 4. Multiple-testing correction (`statsmodels.stats.multitest.multipletests`)
 
@@ -64,43 +69,68 @@ The battery tests **many cells × many metrics**. With $k$ raw $p$-values:
 
 **Benjamini–Hochberg (FDR)** — the reported standard:
 
-$$p^{(\mathrm{BH})}_{(j)} = \frac{k}{\hat{k}}\; p_{(j)},\quad \hat{k} = \max\Big\{ i : p_{(i)} \le \tfrac{i}{k}\,0.05 \Big\}$$
+$$p^{(\mathrm{BH})}_{(j)} = \min_{i \ge j} \frac{k}{i}\, p_{(i)}$$
 
 Reject $H_{0}$ when $p^{(\mathrm{BH})}_{(j)} < 0.05$. **Bonferroni** per
-univariate test: $p^{(\mathrm{Bonf})} = \min(1, k\, p)$. Bonferroni columns are
-always printed but **never consumed** downstream.
+univariate test: $p^{(\mathrm{Bonf})} = \min(1, k\, p)$. Both are applied to
+$p_t$ and $p_{\mathrm{wilcoxon}}$ independently (stats.py:114-115); Bonferroni
+columns are always printed but **never consumed** downstream.
 
 ## 5. Regression models (`stats.py:build_regressions`)
 
-Per metric, OLS on the log-transformed outcome with an **interaction**:
+Two **design-aware OLS models on raw $\mathrm{e2e}\_{ms}$** (no transform),
+each with an algorithm × predictor interaction:
 
-$$\log_{2}(\mathrm{e2e}\_\mathrm{ms}) \sim \beta_0 + \beta_{A}\,\mathbb{1}[\text{hybrid}] + \beta_{d}\,d_{c} + \beta_{\ell}\,\ell_{c} + \beta_{Ad}\,\mathbb{1}[\text{hybrid}]\cdot d_{c} + \beta_{A\ell}\,\mathbb{1}[\text{hybrid}]\cdot \ell_{c} + \varepsilon$$
+**Model 1 — delay, at loss = 0:**
 
-with centred predictors $d_{c} = d - \bar{d}$, $\ell_{c} = \ell - \bar{\ell}$.
-Reported: coefficients $\beta$, $p$-values, 95% CIs, $R^{2}$.
+$$\mathrm{e2e}_{i} = \beta_{0} + \beta_{1}\,\mathbb{1}[\text{hybrid}] + \beta_{2}\, d_{i} + \beta_{3}\,\mathbb{1}[\text{hybrid}]\cdot d_{i} + \varepsilon_{i}$$
 
-The **interaction terms** $\beta_{Ad}, \beta_{A\ell}$ test whether the hybrid
-group's sensitivity to delay/loss differs from X25519's.
+fitted on the rows with `egress_loss_pct == 0`
+(`stats.py:128`, formula `e2e_ms ~ C(algorithm) + egress_delay_ms + C(algorithm):egress_delay_ms`).
 
-## 6. Phase decomposition (per phase)
+**Model 2 — loss, at delay = 100 ms:**
 
-For each phase $p \in \{$tcp, tls, tls_to_app, app_response$\}$ define the
-share $\phi_{p} = y_{p}/\mathrm{e2e}$. Then per phase and cell:
+$$\mathrm{e2e}_{i} = \gamma_{0} + \gamma_{1}\,\mathbb{1}[\text{hybrid}] + \gamma_{2}\, \ell_{i} + \gamma_{3}\,\mathbb{1}[\text{hybrid}]\cdot \ell_{i} + \varepsilon_{i}$$
 
-$$\Delta_{p} = \bar{y}_{p}^{\mathrm{hyb}} - \bar{y}_{p}^{\mathrm{x}}, \qquad \mathrm{share}_{p} = \bar{\phi}_{p}$$
+fitted on the rows with `egress_delay_ms == 100`
+(`stats.py:134-135`, formula `e2e_ms ~ C(algorithm) + egress_loss_pct + C(algorithm):egress_loss_pct`).
 
-A paired t-test per phase with BH correction judges which phase carries the
-hybrid overhead (`stats.py:phase_decomposition`).
+Interpretation (from `lab/report/statistics.md`):
 
-## 7. The sanity bench (fig7, `plots.py`)
+| Coef | Meaning |
+|------|---------|
+| $\beta_{0}$ / $\gamma_{0}$ | Baseline `e2e_ms`, classical, at 0 |
+| $\beta_{1}$ / $\gamma_{1}$ | Hybrid overhead at delay 0 / loss 0 (intercept shift) |
+| $\beta_{2}$ / $\gamma_{2}$ | Slope per extra ms / % for the classical |
+| $\beta_{3}$ / $\gamma_{3}$ | **Additional slope for the hybrid (interaction)** |
 
-Theoretical e2e for the null network-model with delay $d$:
+Reported: $n$, $R^{2}$, $R^{2}_{\mathrm{adj}}$ and the full `model.summary()`
+text written to `regressions.txt`.
 
-$$\mathrm{e2e}_{\mathrm{th}}(d) = 2d + c, \qquad c>0 \ \text{(constant)}$$
+## 6. Phase decomposition (`stats.py:phase_decomposition`)
 
-fitted by least squares $\hat{c}, \hat{2}$ on the $(0,0),(20,0),(50,0),(100,0)$
-delay-only cells. Discrepancy between the measured line and $2d+c$ flags
-capture/slicing problems.
+For each phase $p \in \{$tcp, tls, tls_to_app, app_response$\}$ and every
+(algo, delay, loss) cell, the mean phase duration is written to
+`phases_decomp.csv`:
+
+$$\bar{y}_{p}^{(\mathrm{alg}, d, \ell)} = \frac{1}{n}\sum_{r} y_{p,r}, \qquad \bar{\mathrm{e2e}}^{(\mathrm{alg}, d, \ell)} = \frac{1}{n}\sum_{r} \mathrm{e2e}_{r}$$
+
+The per-cell *means* (not shares) are what `fig5_phases` stacks; the paired
+tests of §3 on `tls_handshake_ms`/`e2e_ms` + `fig2_delta_apparie` together
+locate where the hybrid overhead concentrates.
+
+## 7. The sanity bench (fig7 + fig3, `plots.py`)
+
+netem applies one-way delay $D$; a connection pays it twice (request + reply):
+
+$$\mathrm{e2e}_{\mathrm{th}}(d) = 2d + c$$
+
+where $c$ is **not fitted** — `fig3_delai_e2e` draws $2d + c_{0}$ using the
+empirical $c_{0} = \bar{y}(d{=}0)$ per algorithm (plots.py:127-132), and
+`fig7_sanity` overlays the references $\mathrm{tls\_to\_app} = D$ and
+$\mathrm{e2e} = 2D + 6\,\text{ms}$ (plots.py:227-229). A measured slope of
+$\approx 1$ ($\mathrm{tls\_to\_app}$) and $\approx 2$ ($\mathrm{e2e}$) confirms
+the harness is well-calibrated; large deviations flag capture/slicing problems.
 
 ## 8. Resource metrics (dormant path)
 
@@ -114,18 +144,20 @@ current committed CSVs predate those columns, so this path is skipped.
 
 | Question | Criterion used |
 |----------|----------------|
-| Is there a measurable difference? | $p^{(\mathrm{BH})} < 0.05$ on the paired battery |
-| How big is it? | paired Cohen's $d$ + bootstrap 95% CI of $\bar{D}$ |
-| Is the hybrid *more* delay/loss-sensitive? | OLS interaction $\beta_{Ad},\beta_{A\ell}$ ($p$-value) |
-| Which phase pays the cost? | per-phase $\Delta_{p}$ with BH |
-| Is the capture sane? | delay-only line vs $2d+c$ (fig7) |
+| Is there a measurable difference? | $p^{(\mathrm{BH})} < 0.05$ on the paired battery ($p\_t\_fdr$ and $p\_wilcoxon\_fdr$) |
+| How big is it? | paired Cohen's $d$ + Student-$t$ 95% CI of $\bar{D}$ |
+| Is the hybrid *more* delay/loss-sensitive? | OLS interaction $\beta_{3}$ / $\gamma_{3}$ ($p$-value, `regressions.txt`) |
+| Which phase pays the cost? | per-phase means (`phases_decomp.csv`) + fig5 + paired tests on `tls_handshake_ms` |
+| Is the capture sane? | measured slopes vs $D$ and $2D + c$ (fig3, fig7) |
 
 ## 10. Implementation notes (`stats.py`)
 
 - Both `fdr_bh` and `bonferroni` are computed by
   `multipletests(pvals, alpha=0.05, method=...)` inside the same loop that
   builds `tests_appariees.csv`.
-- `build_paired_tests` pairs by run index within cell; `build_regressions`
-  consumes the **valid()** subset directly.
+- `build_paired_tests` pairs on **`run_id`** (pivot `run_id` × algorithm), and
+  requires `len(sub) >= 3` BEFORE a raw `p` is emitted (stats.py:96).
+- `build_regressions` consumes the **valid()** subset split by design
+  (`loss == 0` for delay; `delay == 100` for loss).
 - Every output CSV is written with `index=False` and consumed verbatim by
   `analyse.py:write_report`.

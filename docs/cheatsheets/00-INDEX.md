@@ -119,7 +119,42 @@ Regenerate certificates (deleted keys force a rebuild):
 | Python libraries | [`07-python-libraries.md`](07-python-libraries.md) | pandas/numpy/scipy/statsmodels/matplotlib APIs |
 | Statistics | [`08-statistics.md`](08-statistics.md) | Methods with inline LaTeX math |
 
-## 6. Facts worth remembering
+## 6. Command inventory
+
+Every command that appears in the committed `lab/` sources, keyed to the
+cheatsheet that documents it. "Owner" = the dedicated file; a command is
+guaranteed to appear there.
+
+| Command | Used at | Owner |
+|---------|---------|-------|
+| `bash` (+ builtins `set` `cd` `echo` `printf` `exit` `trap` `local` `read` `[[ ]]` `(( ))` `exec` `umask` `return` `kill` `wait` `command -v` `sh -c`) | all scripts | `01-bash.md` |
+| `dirname` `pwd` | run.sh:4 | `05-tools.md` |
+| `mkdir` `rm` `chmod` `cat` `sleep` | run.sh:26-27, setup_certs.sh:6,13,27,41, run_benchmark.sh:9,46,68 | `05-tools.md` |
+| `seq` `date` `timeout` `printf`(core) | run.sh:40, run_benchmark.sh:56,62,80 | `05-tools.md` |
+| `awk` | run_benchmark.sh:16,48-49 | `05-tools.md` |
+| `grep` `tr` | run_benchmark.sh:20 | `05-tools.md` |
+| `podman` (build / rm / network rm / exec / image exists / run) | run.sh, run_analysis.sh | `02-podman.md` |
+| `podman compose version` (must fail) | run.sh:11 | `02-podman.md` |
+| `podman-compose` (up / down) | run.sh:38,34 | `02-podman.md` |
+| `sudo dnf install -y podman-compose` | run.sh:14,18 | `02-podman.md` |
+| `tail -f /dev/null` | podman-compose.yml:37 | `02-podman.md` |
+| `apk add --no-cache ...` | Dockerfile:4-23,26-32 | `02-podman.md` |
+| `pip install --upgrade pip` / `pip install -r` | Dockerfile.analysis:10 | `02-podman.md` |
+| `openssl version` `openssl list -tls1_3 -tls-groups` | run_benchmark.sh:16,20 | `03-openssl.md` |
+| `openssl req` `openssl x509` | setup_certs.sh:15-38 | `03-openssl.md` |
+| `openssl s_server` `openssl s_client` | podman-compose.yml:12-19, run_benchmark.sh:76-84 | `03-openssl.md` |
+| `tc qdisc add/del dev eth0 root netem ...` | run_benchmark.sh:28,35 | `04-tc.md` |
+| `tshark` (capture + field extraction) | run_benchmark.sh:69, extract_metrics.py:20-25 | `05-tools.md` |
+| `/usr/bin/time -f '%M\|%U\|%S'` | run_benchmark.sh:75 | `05-tools.md` |
+| `nc -z` | run.sh:41 | `05-tools.md` |
+| `python3 /scripts/extract_metrics.py` | run_benchmark.sh:98-99 | `06-python.md` |
+| `/analysis/analyse.py --data ... --out ...` (+ `--check` `--subset` `--only-stats` `--only-plots`) | run_analysis.sh:22,36, Dockerfile.analysis:15 | `06-python.md` |
+| `python -m pip freeze` | analyse.py:29 | `05-tools.md` |
+| pandas / numpy / scipy / statsmodels / matplotlib API | analysis modules | `07-python-libraries.md` |
+| Statistical formulas | stats.py + `lab/report/statistics.md` | `08-statistics.md` |
+| `ss -ltn` `stat -c` (legacy MVP only, `draft/`) | draft/ (excluded) | `05-tools.md` (noted) |
+
+## 7. Facts worth remembering
 
 - **FDR (Benjamini–Hochberg) is the significance standard** (`p_t_fdr < 0.05`);
   Bonferroni columns are computed but never consumed by the report or figures.

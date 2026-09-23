@@ -14,16 +14,20 @@ mandated, no Docker. Citations refer to `lab/run.sh`, `lab/run_analysis.sh`,
 | Tear down stack | `podman-compose down` |
 | Remove containers (best effort) | `podman rm -f tls_server tls_client 2>/dev/null \|\| true` |
 | Remove networks (best effort) | `podman network rm -f bench_net lab_bench_net 2>/dev/null \|\| true` |
-| Exec into a container | `podman exec <ctr> <cmd> [args...]` |
-| Daemonised exec | `podman exec -d <ctr> <cmd>` |
-| Copy file into container | `podman cp host/file <ctr>:/path` |
-| Copy file out of container | `podman cp <ctr>:/path host/file` |
 | Image exists? | `podman image exists localhost/lab-analysis:latest` |
-| Create network | `podman network create <name>` |
-| Check listening socket | `podman exec <ctr> sh -c "ss -ltn \| grep -q ':$PORT '"` |
-| Logs | `podman logs <ctr>` |
+| Reject docker-backed provider | `podman compose version` (must **fail** here — see §7) |
+| Probe a container port | `podman exec tls_client sh -c "nc -z 172.28.0.2 4433"` |
+| Run the harness inside client | `podman exec tls_client /scripts/run_benchmark.sh` |
+| Client idle entrypoint | `tail -f /dev/null` (never exits; keeps container alive) |
+| Install tool (Fedora) | `sudo dnf install -y podman-compose` |
 
-Exact call sites: `lab/run.sh:23,24,31,34,38,41,51`, `lab/run_analysis.sh:15,19,22,32-36`.
+Exact call sites: `lab/run.sh:9-16,23-24,31,38,41,51,34`, `lab/run_analysis.sh:15,19,22,32-36`,
+`lab/podman-compose.yml:37`.
+
+> Entry points that are NOT used by this project's code (general Podman
+> knowledge only): `podman cp`, `podman network create`, `podman logs`,
+> `podman ps`. Everything production goes through `run.sh` /
+> `run_analysis.sh`.
 
 ## 2. Builds
 
@@ -133,7 +137,11 @@ apk add bash coreutils iproute2 openssl python3 tcpdump procps time
       ca-certificates netcat-openbsd        # retry loop: 5 attempts, 3s sleep
 apk add tshark                              # separate layer, same retry pattern
 ```
-`lab/Dockerfile:4-32`.
+`lab/Dockerfile:4-32`. The `bash` package exists because the harness is a
+`#!/usr/bin/env bash` script executed inside the container (`run.sh:51`);
+`iproute2` provides `tc`, `tcpdump`/`tshark` packet capture, `procps` + GNU
+`time` the resource metrics, `netcat-openbsd` the `nc` probe, and `openssl`
+3.5.x the TLS endpoints.
 
 `lab/Dockerfile.analysis` → `localhost/lab-analysis:latest` (`python:3.12-slim`):
 
@@ -144,6 +152,8 @@ ENTRYPOINT ["python"] ; CMD ["--check"]
 ```
 `lab/Dockerfile.analysis`. `MPLBACKEND=Agg` is also forced in code
 (`plots.py:8` via `matplotlib.use("Agg")`) so the headless image can render.
+The analysis image is built once with `podman build -f Dockerfile.analysis -t
+localhost/lab-analysis:latest .` (or auto-built on first `run_analysis.sh`).
 
 The iproute2/tcpdump/openssl packages come from Alpine; the benchmark requires
 OpenSSL **3.5.x** for native `X25519MLKEM768` (enforced at `run_benchmark.sh:16`).

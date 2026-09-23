@@ -21,6 +21,50 @@ cd "$ROOT"
 `lab/run.sh:3-4`, `lab/run_analysis.sh:3-4`. With `..` for a subdirectory:
 `lab/certs/setup_certs.sh:3-4`.
 
+### Core shell builtins used in the lab
+
+| Builtin | Where used | Purpose |
+|---------|-----------|---------|
+| `set` | all scripts `:1` | strict mode `-Eeuo pipefail` |
+| `cd` | `run.sh:5`, `run_analysis.sh:5`, `setup_certs.sh:4` | move to script root |
+| `command -v` | `run.sh:8-9`, `run_analysis.sh:7`, `run_benchmark.sh:12-15` | existence guard |
+| `echo` | `run.sh:8,12-18,46`, `run_benchmark.sh:16,119` | diagnostic output |
+| `printf` | `run.sh:52`, `run_analysis.sh:38`, `run_benchmark.sh:10,58,101` | formatted output |
+| `exit` | `run.sh:16,47`, `run_benchmark.sh:16,21`, `run_analysis.sh:16,23` | abort with code |
+| `trap` | `run.sh:36`, `run_benchmark.sh:29` | cleanup on exit/signal |
+| `local` | `run_benchmark.sh:32,42,53,61` | function-scope variables |
+| `read` | `run_benchmark.sh:47` | `IFS='|' read -r a b c <<< "$raw"` |
+| `[[ ]]` | `run.sh:41` with `==`, `run_benchmark.sh:16,17,44,97` | conditional tests |
+| `(( ))` / `$(( ))` | `run_benchmark.sh:34,57,62,114` | integer arithmetic |
+| `exec` | `run_analysis.sh:19` | replace shell with `podman build` |
+| `umask` | `setup_certs.sh:7` | `077` for private dirs |
+| `return` | `run_benchmark.sh:44` | early function exit (`[[ -s $f ]] || return 0`) |
+| `kill` / `wait` | `run_benchmark.sh:92-93` | stop + reap background tshark |
+| `sh -c` | `run.sh:41` | run `nc -z` inside the container |
+| `&` / `$!` | `run_benchmark.sh:69-70` | background tshark, capture its PID |
+
+### Redirections and process plumbing used
+
+```bash
+>/dev/null 2>&1      # silence stdout+stderr          run.sh:8, run_benchmark.sh:69
+2>>"$err"            # append stderr to file           run_benchmark.sh:76-84
+2>/dev/null || true  # tolerate failure                run_benchmark.sh:28, run.sh:40
+printf ... |         # pipeline into s_client          run_benchmark.sh:74
+<<< "$raw"           # here-string into read           run_benchmark.sh:47
+<<'EOF'              # quoted here-doc (no expansion)  setup_certs.sh:27, Dockerfile:4
+```
+
+### String / numeric / file tests used
+
+```bash
+[[ "$a" == 3.5.* ]]      # glob pattern match      run_benchmark.sh:16
+[[ "$attempt" == 30 ]]   # string == number        run.sh:45
+[[ -e /sys/class/net/eth0 ]]   # path exists       run_benchmark.sh:17
+[[ -s "$file" ]]         # exists + non-empty      run_benchmark.sh:44,97
+[[ -n "$var" ]]          # non-empty string        run_benchmark.sh:48-49
+(( delay > 0 || loss > 0 ))   # integer compare    run_benchmark.sh:34
+```
+
 ## 2. Command existence guards
 
 ```bash

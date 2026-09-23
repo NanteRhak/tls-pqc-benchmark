@@ -85,8 +85,10 @@ probe reachability, exit 0 on success. Alpine package: `netcat-openbsd`.
 ```bash
 podman exec tls_server sh -c "ss -ltn | grep -q ':$PORT '"
 ```
-`ss -ltn` lists TCP listeners numerically, no reverse-DNS. Used by the MVP
-scripts to wait until `s_server` is ready.
+`ss -ltn` lists TCP listeners numerically, no reverse-DNS. Used by the legacy
+MVP harness under `draft/` (excluded from this doc set); in the current lab the
+readiness probe is `nc -z` (`run.sh:41`) and the server exits the moment
+`run_benchmark.sh` finishes, so no `ss` call exists in the committed code.
 
 ## 5. awk — inline math (the pipeline's calculator)
 
@@ -94,8 +96,8 @@ scripts to wait until `s_server` is ready.
 openssl version | awk '{print $2}'                       # 3.5.8
 awk "BEGIN{printf \"%.1f\", $MEM_CPU_U * 1000}"          # seconds -> ms, 1 decimal
 ```
-`run_benchmark.sh:16,48-49`. The MVP scripts wrote a h:m:s → seconds converter
-with `awk -F': ' '...'` too.
+`run_benchmark.sh:16,48-49`. The legacy MVP (`draft/`, excluded from this doc
+set) also used `awk -F': ' '...'` as a h:m:s → seconds converter.
 
 ## 6. grep — pattern filtering
 
@@ -113,13 +115,36 @@ tr ':' '\n'        # split the colon-separated TLS group list        run_benchma
 seq 1 30           # repeat counts                                    run.sh:40, run_benchmark.sh:56
 date +%s%3N        # epoch milliseconds timestamp                     run_benchmark.sh:62
 timeout --foreground 15s CMD   # kill command after 15 s wall time    run_benchmark.sh:80
-stat -c '%s' "$pcap"          # file size in bytes (bandwidth proxy)  (MVP scripts)
+stat -c '%s' "$pcap"          # file size (bandwidth proxy)  (legacy MVP, draft/)
 ```
 
 `--foreground` matters: it lets the wrapped command keep the foreground
 terminal group so Ctrl-C / signal propagation behaves.
 
-## 8. apk (Alpine package manager)
+## 8. Coreutils used across the lab
+
+Small GNU coretools that show up in the harness, orchestration scripts and
+Dockerfiles.
+
+```bash
+cat "$f"                      # read GNU-time output file         run_benchmark.sh:46
+cat > "$CERTS/server.ext" <<'EOF' ... EOF   # write ext file      setup_certs.sh:27-32
+dirname "${BASH_SOURCE[0]}"   # script dir in the ROOT idiom      run.sh:4, run_analysis.sh:4, setup_certs.sh:4
+pwd                           # resolve the script directory      run.sh:4, run_analysis.sh:4
+mkdir -p raw_data certs scripts                 # host dirs       run.sh:26, setup_certs.sh:6, run_benchmark.sh:9, run_analysis.sh:26
+chmod +x certs/setup_certs.sh scripts/run_benchmark.sh            run.sh:27
+chmod 600 "$CERTS"/*.key      # private keys                      setup_certs.sh:41
+rm -f "$CERTS"/{ca.crt,ca.key,ca.srl,server.crt,server.csr,server.key,server.ext}   setup_certs.sh:13
+rm -f "$pcap" "$keylog" "$err" "$memf"          # fresh per run   run_benchmark.sh:68
+sleep 1                       # let tshark init / drain           run.sh:44, run_benchmark.sh:71,91, Dockerfile:10
+echo "message" >&2            # diagnostics to stderr             many
+```
+
+`kill -TERM` / `wait` / `exec` / `printf` are bash builtins (see `01-bash.md`);
+the *primary owner* of every command is tabulated in `00-INDEX.md` § Command
+inventory.
+
+## 9. apk (Alpine package manager)
 
 Retry wrapper around `apk add` for flaky mirrors (`lab/Dockerfile:4-12`):
 
@@ -137,7 +162,7 @@ apk_add_retry() {
 `tshark` is installed in a **separate layer** with its own retry so a failure
 there does not re-pull the whole base set (`lab/Dockerfile:21-31`).
 
-## 9. pip freeze — environment snapshot
+## 10. pip freeze — environment snapshot
 
 ```python
 subprocess.run([sys.executable, "-m", "pip", "freeze"],

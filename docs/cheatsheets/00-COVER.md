@@ -30,8 +30,9 @@ per 12 condition cells per algorithm (720 connections total). Each connection
 is captured with `tshark`, decrypted with the TLS keylog, and summarised as
 one CSV row of phase timings plus client resource use (GNU time). A Python
 statistics pipeline (pandas / scipy / statsmodels / matplotlib) then applies
-paired tests (Student + Wilcoxon, BH-FDR corrected), effect sizes, bootstrap
-CIs, and OLS interaction regressions on the log-transformed end-to-end time.
+paired tests (Student + Wilcoxon, BH-FDR corrected), effect sizes, Student-$t$
+confidence intervals, and two design-aware OLS regression models with
+interaction terms.
 
 ## Coverage of the set
 

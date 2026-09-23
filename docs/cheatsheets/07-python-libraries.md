@@ -23,18 +23,24 @@ All five are installed inside `localhost/lab-analysis:latest`
 import pandas as pd
 
 # Read benchmark CSV with an explicit dtype map + tolerant numeric parse.
-df = pd.read_csv(path, dtype={...}, ...)                    # common.py:load_csv
-df["egress_loss_pct"] = df["egress_loss_pct"].astype(float)
+df = pd.read_csv(path, dtype={...},)                # common.py:load_csv
+df["algorithm"] = df["algorithm"].astype(str)       # category -> str
+df[c] = pd.to_numeric(df[c], errors="coerce")       # tolerant casts
 
-# Row filtering, NaN handling.
-df[df.status == "ok"]                                       # valid(): common.py
+# Row filtering / NaN handling.
+df[df.status == "ok"]                               # valid(): common.py:46
 df.dropna(subset=["e2e_ms"])
-df = df.replace({float("nan"): None})
+valid(df).reset_index(drop=True)
 
-# Grouped transversals (every results section).
+# Grouped transversals (every results/plots section).
 g = df.groupby(["algorithm", "egress_delay_ms", "egress_loss_pct"])
-g["e2e_ms"].agg(["mean", "median", "std", "count"])          # summary()
-g.size() / g.sum()                                           # compact one-liners
+g["e2e_ms"].apply(summary)                          # summary() per cell
+
+# Paired layout: pivot run_id x algorithm, drop incomplete pairs.
+p = a.pivot_table(index="run_id", columns="algorithm",
+                  values=metric, aggfunc="first")   # common.py:merge_by_run
+p[mask]                                             # keep rows with BOTH algos
+sub = p[["X25519", "X25519MLKEM768"]].dropna()
 ```
 
 ## 3. numpy — numerics
@@ -42,78 +48,88 @@ g.size() / g.sum()                                           # compact one-liner
 ```python
 import numpy as np
 
-np.sqrt / np.log1p / np.log2            # transforms used in regressions & plots
-np.linspace(0, 105, 400)                # smooth x-axis for fitted curves (plots.py)
-np.polyfit(x, y, deg=1)                 # sanity-line slope/intercept (fig7)
-np.round(..., 2) np.log10(...)          # table formatting
+np.mean(s)                 # mean of a per-cell series           common.py:summary
+np.std(s, ddof=1)          # Bessel-corrected std                common.py/np
+np.sqrt(n)                 # SE denominator                      common.py:58
+np.median(s)               # robust location                     common.py:63
+np.percentile(s, [25, 75]) # quartiles for the IQR               common.py:60
+np.sort(s); np.arange(1, n+1)/n   # ECDF stepper                 plots.py:fig6
+np.subtract(means, los)    # asymmetric error-bar deltas         plots.py:fig3/4
 ```
-`np.nan` handling is explicitly delegated to `pd.isna` / `.dropna` rather than
-raw NumPy masking.
+Native `np.nan` handling is deliberately avoided: the pipeline uses
+`pd.to_numeric(errors="coerce")` + `.dropna()` instead of raw NaN masking.
 
-## 4. scipy — tests
+## 4. scipy — tests and intervals
 
 ```python
-from scipy import stats as sp
+from scipy import stats as sst
 
-# Paired-samples location tests per metric.
-sp.ttest_rel(a, b)                      # paired Student t   (stats.py:build_paired_tests)
-sp.wilcoxon(a, b)                       # paired Wilcoxon (t-test alt / fallback)
-sp.stats.sem(a)                         # standard error of the mean (CI bars)
-
-# Effect size on top of scipy's test objects.
-sp.stats.ttest_rel → .statistic, .pvalue
+sst.ttest_rel(hyb, cls)          # paired Student t               stats.py:99
+sst.wilcoxon(hyb, cls)           # paired Wilcoxon (companion)    stats.py:100
+sst.t.interval(0.95, n-1, loc=m, scale=se)  # 95% CI for a mean   common.py:59, plots.py:94,331
 ```
+Note the pairing convention `hyb - cls` (`X25519MLKEM768 - X25519`), and the
+**two-sided** tests (either algorithm could be slower).
 
 ## 5. statsmodels — models and multi-test correction
 
 ```python
-import statsmodels.api as sm
 import statsmodels.formula.api as smf
-
-# OLS on log e2e with algorithm × net interaction, centred predictors.
-model = smf.ols(
-    "np.log2(e2e_ms) ~ C(algorithm) * (egress_delay_ms + egress_loss_pct)",
-    data=df,
-).fit()
-model.params / model.pvalues / model.conf_int() / model.rsquared
-```
-`stats.py:build_regressions`.
-
-```python
 from statsmodels.stats.multitest import multipletests
 
-# Correct the whole battery per metric.
-rej, pvals_corrected, _, _ = multipletests(
-    pvals, alpha=0.05, method="fdr_bh", is_sorted=False, returnsorted=False,
-)
+# Two design-aware OLS models on RAW e2e_ms (no transform), per dataset.
+m1 = smf.ols(
+    "e2e_ms ~ C(algorithm) + egress_delay_ms + C(algorithm):egress_delay_ms",
+    v[v["egress_loss_pct"] == 0]).fit()           # Model 1: delay, loss=0
+m2 = smf.ols(
+    "e2e_ms ~ C(algorithm) + egress_loss_pct + C(algorithm):egress_loss_pct",
+    v[v["egress_delay_ms"] == 100]).fit()         # Model 2: loss, delay=100
+m.nobs, m.rsquared, m.rsquared_adj, m.summary()
 ```
-`stats.py` — both `fdr_bh` and `bonferroni` variants are emitted; **fdr_bh is
-the reported standard**, Bonferroni remains informative.
+`stats.py:build_regressions:128,135`. Also `smf.ols("...").fit()` docs cover
+`m.params` / `m.pvalues` too.
+
+```python
+rej, pvals_corrected, ashSidak, aBonf = multipletests(
+    pvals, alpha=0.05, method="fdr_bh")
+res[f"{col}_fdr"]  = multipletests(res[col], method="fdr_bh")[1]
+res[f"{col}_bonf"] = multipletests(res[col], method="bonferroni")[1]
+```
+`stats.py:114-115` — both `fdr_bh` and `bonferroni` variants are emitted;
+**fdr_bh is the reported standard**, Bonferroni remains informative.
 
 ## 6. matplotlib — figures
 
 ```python
-import matplotlib
-matplotlib.use("Agg")                   # headless render, plots.py:8
+import matplotlib as mpl
+mpl.use("Agg")                     # headless render, plots.py:8
 import matplotlib.pyplot as plt
 
-figsize=(12, 4)                         # across figures (usually 2 subplots)
-plt.subplots(1, 2, figsize=figsize)
-ax.boxplot / ax.violinplot / ax.errorbar / ax.scatter
-ax.set_xticklabels(labels, rotation=45) / ax.set_xscale("log")
-fig.tight_layout(); fig.savefig(path, dpi=300, bbox_inches="tight")  # _save(), plots.py
+fig, axes = plt.subplots(1, n, figsize=(w, h), sharey=...)   # panels per delay
+ax.violinplot(data, positions=..., widths=..., showmedians=True)
+ax.boxplot(data, positions=[i], patch_artist=True, ...)
+ax.errorbar(x, y, yerr=[lo, hi], marker="o", capsize=3)
+ax.scatter(x, y, c=colors, s=45, zorder=2, edgecolor="#222222")
+ax.step(ecdf_x, ecdf_y, where="post")          # fig6 ECDF
+ax.bar(x, val, bottom=cum, color=..., edgecolor="white")
+ax.axhline(0)/ax.axvline(median)               # zero-lines / median markers
+ax.annotate("d/l", (m, sd), xytext=(4, 4))     # fig8 labels
+ax.legend(handles=[plt.Line2D(...), Patch(...)], frameon=False)
+fig.tight_layout(); _save(fig, out, name)      # .png dpi=300 + .pdf, bbox_inches="tight"
 ```
-Figure set (fig1–fig10) and their writers are dispatched from a single
-`status`/`tag` central loop in `plots.py:run` (L356-366).
+`plots.py:_save:39-45` renders **both** `.png` (300 dpi) and `.pdf` per figure.
+Figure functions `fig1_violin`…`fig10_delta_memoire` are dispatched explicitly
+in `plots.py:run` (L356-366); `fig9`/`fig10` are skipped when the CSV lacks
+`client_*` columns.
 
 ## 7. Common API mistakes to avoid
 
-- `multipletests` returned as `(rejected, pvals_corrected, alphacSidak, alphacBonf)`
-  — unpack exactly 4 values.
-- `sp.ttest_rel` before checking `n` and norm-approx assumptions; paired
-  Wilcoxon is available as a fallback when n is tiny.
-- `smf.ols` formula strings with **centred** numeric predictors — never raw
-  delay/loss in the interaction term.
-- Matplotlib: always `matplotlib.use("Agg")` *before* `pyplot` import in a
-  headless image; `fig.tight_layout()` inside `sphinx…`-style saves is a
-  ~constant fixture here.
+- `multipletests` returns `(rejected, pvals_corrected, alphacSidak, alphacBonf)`
+  — unpack exactly 4 values; take `[1]` for the corrected p-values.
+- Pairing order matters: `ttest_rel(hyb, cls)` and `wilcoxon(hyb, cls)` must
+  both use `X25519MLKEM768 - X25519` so `mean_delta` and effect directions agree.
+- OLS models here are **two separate design-aware fits** (`loss==0` and
+  `delay==100`), not a single grand model — mirror that split, don't collapse.
+  There is **no log/centring transform** in the committed models.
+- Matplotlib: call `mpl.use("Agg")` *before* `import matplotlib.pyplot`; then
+  `fig.tight_layout()` and save `.png`/`.pdf` with `bbox_inches="tight"`.

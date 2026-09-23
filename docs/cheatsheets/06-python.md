@@ -41,14 +41,27 @@ Path defaults are **container paths**; the host wrapper
 Pass-through: everything after `--` is forwarded verbatim
 (`lab/run_analysis.sh:22,32-36`).
 
-### extract_metrics.py (13 positional args)
+### extract_metrics.py (12 positional args)
 
 ```
-extract_metrics.py <pcap> <out_csv> <algo> <delay_ms> <loss_pct> <run_id> <timestamp>
-                   <exit_code> <maxrss_kb> <cpu_user_ms> <cpu_sys_ms> <client_ip> <server_ip>
+extract_metrics.py pcap keylog group delay loss run timestamp client_rc status maxrss cpu_user_s cpu_sys_s
 ```
-Called from `run_benchmark.sh:96-100` with the driver values; it computes the
-derived timings itself from the tshark field dump.
+`lab/scripts/extract_metrics.py:12-13` (13 `argv` entries counting the program
+name — the usage string is at line 8). Invoked from the harness
+(`run_benchmark.sh:98-99`):
+
+```bash
+python3 /scripts/extract_metrics.py "$pcap" "$keylog" "$group" "$delay" "$loss" \
+  "$run" "$ts" "$rc" "$status" "$MEM_RSS" "$MEM_CPU_U" "$MEM_CPU_S" >> "$OUT"
+```
+
+- `pcap` / `keylog` — capture + TLS 1.3 secrets (decryption only when non-empty).
+- `group` `delay` `loss` `run` `timestamp` — passed straight into the CSV row.
+- `client_rc` `status` — exit code + `ok`/`fail` marker from the harness.
+- `maxrss` `cpu_user_s` `cpu_sys_s` — GNU time values (CPU in *seconds*, converted
+  to ms inside).
+- On an empty capture (`! -s "$pcap"`) the harness itself appends a row with
+  empty phase timings (`run_benchmark.sh:101-103`).
 
 ## 3. Data contract (benchmark_results.csv)
 
@@ -59,7 +72,7 @@ derived timings itself from the tshark field dump.
 | `algorithm` | str | `X25519` / `X25519MLKEM768` |
 | `egress_delay_ms` | int | tc delay |
 | `egress_loss_pct` | float | tc loss |
-| `status` | str `ok`/`error` | client exit code + checks |
+| `status` | str | `ok` (client exit 0) / `fail` |
 | `client_exit` | int | exit code of `timeout openssl` |
 | `tcp_handshake_ms` | float | pcap-derived |
 | `tls_handshake_ms` | float | pcap-derived |
@@ -73,60 +86,69 @@ derived timings itself from the tshark field dump.
 ## 4. Loading (`common.py`)
 
 ```python
-dtype_map = { "algorithm": str, "egress_delay_ms": int, ... }
-df = pd.read_csv(path, dtype=dtype_map, ...)
-df["egress_loss_pct"] = df["egress_loss_pct"].astype(float)
-df = df.replace({float("nan"): None})          # NaN → None before any logging
+df = pd.read_csv(path, dtype={
+    "timestamp": "int64", "run_id": "int64",
+    "algorithm": "category", "status": "category",
+    "egress_delay_ms": "int64", "egress_loss_pct": "int64",
+    "client_exit": "int64",
+})
+for c in PHASES + ["e2e_ms"]:            # + RESOURCE_METRICS if present
+    df[c] = pd.to_numeric(df[c], errors="coerce")
+df["algorithm"] = df["algorithm"].astype(str)     # category → str
+df["status"] = df["status"].astype(str)
 ```
-`common.py:load_csv` (dtype map + `errors="coerce"` on the numeric columns).
+`common.py:load_csv` — categorical dtype for filters, `errors="coerce"` so any
+malformed timing cell becomes NaN instead of raising.
 
 Validity is the gate for all downstream stats/plots:
 
 ```python
-def valid(d):
-    return d[d.status == "ok"]                      # row must have completed
-        .dropna(subset=["e2e_ms"])                  # ... and a measurable e2e
+def valid(df):
+    return df[df["status"] == "ok"]          # only completed connections
+        .dropna(subset=["e2e_ms"])           # ... with a measurable e2e
+        .reset_index(drop=True)
 ```
 `common.py:valid()`.
 
-## 5. Recursive `collect` and safety eyes (analyse.py:8-13)
+## 5. Supporting helpers (`common.py`)
 
 ```python
-def collect(d, c, tag, eye=0):
-    out = []                                        # accumulator
-    cmis = {}                                       # missing-value bookkeeping
-    if eye: apply_to_all(d)                         # first pass pre-filter
-    return out
+summary(series)        # NaN-safe: n, mean, median, std(ddof=1), se,
+                       # ci95 (Student t), iqr                     common.py:49-65
+paired_cohens_d(a, b)  # mean(diff) / std(diff) on fused arrays      common.py:68-73
+merge_by_run(df, d, l) # pivot_table run_id × algorithm (e2e_ms),
+                       # keeps rows where BOTH algos are present    common.py:76-81
+conditions(df)         # sorted unique (delay, loss) cells present  common.py:84-87
 ```
-Recursive accumulating pattern (traverses the data frame cell-by-cell to build
-per-tag lists); the `eye` parameter gates a pre-pass that is off by default
-(dev/debug). This is the project's own dialect — not a pandas idiom.
+These are the primitives the stats battery is built on — no ad-hoc
+`iterrows` loops in the hot path.
 
 ## 6. Report assembly (`analyse.py`)
 
 ```python
-# write_report(out, txt): builds analyse.md from all CSV outputs + figures
-md  = f"# Analyse {ts}\n\n## Environnement\n```\n{environ}\n```\n\n"
-md += f"`{len(df)}` lignes (`{len(df[df.status=='ok'])}` ok)"
+write_report(df: pd.DataFrame, out: Path) -> None:
+    resume = pd.read_csv(out / "resume_conditions.csv")
+    tests  = pd.read_csv(out / "tests_appariees.csv")
+    # format deltas (mean_delta, cohen d, '*' if p_t_fdr < 0.05 per cell)
 ```
-`analyse.py:write_report` — deterministic order of sections (synthèse →
-conditions → tests → régressions → phases → figures), plain Markdown written to
-`<out>/analyse.md`.
+`analyse.py:write_report` — deterministic Markdown (`<out>/analyse.md`):
+header table → paired-delta tables for `e2e_ms` / `tls_handshake_ms` → resource
+metrics (only when the CSV carries `client_*` columns) → figure index (fig1–10)
+→ reproducibility (`environ.txt`).
 
 ```python
-# version probe for --check
-def check(): ...
-    import numpy, scipy, pandas, statsmodels, matplotlib
-    print(version_of(each))
+def check() -> None:      # --check: print library versions, exit 0
+    import numpy, scipy, matplotlib, pandas, statsmodels
 ```
-`analyse.py:check`.
+`analyse.py:18-25`. None of the CSVs is ever edited back by the report step —
+the report only reads them.
 
 ## 7. IO conventions
 
 | Convention | Where |
 |-----------|-------|
 | CSV read/write via `pd.read_csv` / `df.to_csv(index=False)` | common.py |
-| `os.makedirs(out, exist_ok=True)` before writing | analyse.py main |
+| `out.mkdir(parents=True, exist_ok=True)` before writing | analyse.py main, plots.py run |
 | Every figure saved `dpi=300, bbox_inches="tight"` | plots.py `_save` |
 | Transient files only ever in `raw_data/` and `analysis_out/` (both gitignored) | .gitignore |
 | `matplotlib.use("Agg")` + `MPLBACKEND=Agg` | plots.py:8, Dockerfile.analysis |
