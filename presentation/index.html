@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TLS 1.3 post-quantique — Benchmark X25519 vs X25519MLKEM768</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%238b3d8b'/></svg>">
+
+  <link rel="stylesheet" href="./vendor/reveal/reveal.css">
+  <link rel="stylesheet" href="./vendor/reveal/theme/white.css">
+  <link rel="stylesheet" href="./vendor/reveal/plugin/highlight/monokai.css">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+  <!-- ============ 1 · TITRE ============ -->
+  <section class="title" data-autoslide="0">
+    <div class="kicker">Soutenance · Sécurité réseau &amp; cryptographie post-quantique</div>
+    <h1>Le coût post-quantique de TLS&nbsp;1.3</h1>
+    <p class="thesis">Benchmark reproductible sur trafic réel&nbsp;: <b>X25519</b> vs <b>X25519MLKEM768</b>
+      (ML-KEM-768 · <em>NIST FIPS 203</em>) — OpenSSL 3.5 · Podman · statistiques appariées</p>
+    <div class="chips">
+      <span class="chip">64 connexions</span>
+      <span class="chip">4 délais egress</span>
+      <span class="chip">n = 8 / cellule</span>
+      <span class="chip">analyse conteneurisée</span>
+    </div>
+    <p class="subtle" style="margin-top:1.2em">Exposé ≈ 15 min · résultats issus d’un run réel du labo</p>
+    <aside class="notes">
+      Bienvenue. Objectif de l’exposé : répondre simplement à une question quantifiable —
+      l’ajout du post-quantique (ML-KEM-768) dans TLS 1.3 coûte-t-il quelque chose en pratique,
+      et peut-on le mesurer de façon reproductible ? Tout ce qui suit repose sur un run réel du labo,
+      pas sur une simulation.
+    </aside>
+  </section>
+
+  <!-- ============ 2 · MENACE ============ -->
+  <section>
+    <h2>Pourquoi s’intéresser au post-quantique&nbsp;?</h2>
+    <ul class="list-clean">
+      <li class="fragment"><b>Algorithme de Shor</b>&nbsp;: un ordinateur quantique factorise et résout le
+        logarithme discret → <b>ECDH / X25519 cassé</b> dès qu’une machine suffisante existe.</li>
+      <li class="fragment"><b>Collecter maintenant, déchiffrer plus tard</b>&nbsp;: le trafic réseau actuel
+        peut être enregistré et déchiffré rétroactivement.</li>
+      <li class="fragment">Le NIST a normalisé les premiers PQC&nbsp;: <b>ML-KEM</b> (Kyber) · <b>ML-DSA</b> · <b>SLH-DSA</b>
+        — FIPS 203/204/205.</li>
+      <li class="fragment">La migration se fait en <b>hybride</b>&nbsp;: classic
+        <span class="code">X25519</span> + post-quantique <span class="code">ML-KEM-768</span>
+        (<span class="code">X25519MLKEM768</span>) — compromis de sécurité et compatibilité.</li>
+    </ul>
+    <aside class="notes">
+      Deux menaces à distinguer : (1) l’attaque directe à terme, (2) l’attaque « récolter–déchiffrer plus tard »
+      qui rend le problème actuel. Le NIST a publié FIPS 203 (ML-KEM, ex-Kyber), 204 (ML-DSA), 205 (SLH-DSA).
+      La notion d’hybride : tant que la déploiement PQC n’est pas universel, on conserve la sécurité classique
+      et on ajoute la sécurité post-quantique.
+    </aside>
+  </section>
+
+  <!-- ============ 3 · TLS 1.3 VECTEUR ============ -->
+  <section>
+    <h2>TLS 1.3&nbsp;: un point d’injection propre</h2>
+    <ul class="list-clean">
+      <li class="fragment">TLS 1.3 négocie son <b>groupe d’échange de clés</b> dans le <span class="code">ClientHello</span>
+        → remplacer le groupe suffit, <b>aucun changement de protocole</b>.</li>
+      <li class="fragment"><b>OpenSSL 3.5</b> implémente nativement le groupe hybride <span class="code">X25519MLKEM768</span>
+        (et X25519MLKEM512) — testable dès aujourd’hui.</li>
+      <li class="fragment">Question pratique&nbsp;: la négociation hybride ajoute-t-elle un <b>surcoût mesurable</b>
+        à l’établissement d’une connexion&nbsp;?</li>
+    </ul>
+    <div class="callout fragment">
+      <span class="ttl">Méthode</span>
+      Deux groupes TLS 1.3, mêmes conditions réseau, n répétitions par cellule →
+      mesure par tcpdump + keylog, puis tests appariés &amp; régressions.
+    </div>
+    <aside class="notes">
+      La beauté de TLS 1.3 pour la migration : le key schedule est agnostique au groupe échangé.
+      On insère ML-KEM-768 à côté de X25519 sans toucher le protocole. OpenSSL 3.5 expose déjà le groupe.
+      Le cadre de la démo : on compare exactement deux groupes sur un plan contrôlé.
+    </aside>
+  </section>
+
+  <!-- ============ 4 · QUESTIONS & PRINCIPES ============ -->
+  <section>
+    <h2>Questions de recherche &amp; principes de conception</h2>
+    <div class="statgrid">
+      <div class="cell fragment"><b>Q1 — Coût</b><br>Le handshake hybride est-il plus lent que le classique&nbsp;?
+        De combien (en ms)&nbsp;?</div>
+      <div class="cell fragment"><b>Q2 — Délai</b><br>Ce coût est-il <b>fixe</b> ou croît-il avec le délai/la perte
+        réseau&nbsp;? (interaction)</div>
+      <div class="cell fragment"><b>Q3 — Repro</b><br>Peut-on répondre dans un <b>petit labo reproductible</b>,
+        en moins de 5 minutes&nbsp;?</div>
+      <div class="cell fragment"><b>Principe</b><br>trafic <b>réel</b> TLS 1.3, plan <b>apparié</b> par run,
+        impairment <b>calibré</b>, traçabilité <b>complète</b> (pcap + keylog).</div>
+    </div>
+    <aside class="notes">
+      Trois questions. La deuxième distingue « coût de calcul crypto » (constant) d’un éventuel surcoût
+      dépendant du réseau (interaction). Principe directeur : rien de simulé, le protocole réel,
+      chaque run apparié pour annuler la variance d’hôte, et une empreinte de mesure complète pour vérifier
+      la chaîne (étalonnage).
+    </aside>
+  </section>
+
+  <!-- ============ 5 · TOPOLOGIE ============ -->
+  <section>
+    <h2>Topologie — deux conteneurs Podman, un réseau pont <span class="figbadge">assets/topology.svg</span></h2>
+    <figure class="fig">
+      <img src="./assets/topology.svg" alt="Topologie du labo TLS 1.3" style="max-height:58vh">
+    </figure>
+    <p class="small"><span class="code mono">./run.sh</span> = point d’entrée unique (build → compose → benchmark → analyse)</p>
+    <aside class="notes">
+      Hôte Linux rootless ; réseau pont dédié bench_net 172.28.0.0/16, deux conteneurs à IP fixes.
+      Le client possède NET_ADMIN pour appliquer tc netem sur eth0 (délai egress). tcpdump tourne côté client,
+      le keylog OpenSSL permet à tshark de déchiffrer la session pour repérer les messages TLS.
+      Certificats générés localement (CA + serveur).
+    </aside>
+  </section>
+
+  <!-- ============ 6 · PLAN EXPERIMENTAL ============ -->
+  <section>
+    <h2>Plan expérimental — un plan factoriel réduit</h2>
+    <table>
+      <thead>
+        <tr><th></th><th>Délai egress <em>D</em></th><th>Perte</th><th>Runs</th><th>Algos</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>Démo</b></td><td>{0, 20, 50, 100} ms</td><td>0&nbsp;%</td><td>n = 8</td>
+            <td>2 (X25519, X25519MLKEM768)</td></tr>
+        <tr class="cls"><td><b>Étude mère</b></td><td>idem</td><td>{0, 1, 2, 5, 10} %</td><td>n = 30</td>
+            <td>2 → 12 cellules</td></tr>
+      </tbody>
+    </table>
+    <div class="chips">
+      <span class="chip">64 connexions ≈ 1,5–2 min</span>
+      <span class="chip">+ analyse ≈ 40–60 s</span>
+      <span class="chip">Appariées par run_id</span>
+    </div>
+    <div class="callout fragment">
+      <span class="ttl">Tunable par variables d’environnement</span>
+      <span class="code">RUNS_PER_CASE</span>, <span class="code">BENCH_CASES="0:0 20:0 50:0 100:0"</span>
+    </div>
+    <aside class="notes">
+      La démo est une réduction de l’étude parente (12 cellules, n = 30) : on garde la dimension délai et
+      les statistiques appariées, on retire la perte et on réduit n, pour tenir en &lt; 5 minutes.
+      Appariement : les deux algorithmes se succèdent dans le même ordre, mêmes conditions → le run i du
+      classique et le run i de l’hybride sont des « jumeaux ».
+    </aside>
+  </section>
+
+  <!-- ============ 7 · MESURE / PHASES ============ -->
+  <section>
+    <h2>Mesurer — décomposer la connexion en 5 phases <span class="figbadge">assets/phases.svg</span></h2>
+    <figure class="fig">
+      <img src="./assets/phases.svg" alt="Décomposition temporelle d’une connexion" style="max-height:54vh">
+    </figure>
+    <p class="small mono">tcp_handshake · tls_handshake · tls_to_app ≈ D · app_response · e2e — ressources via GNU time (RSS, CPU)</p>
+    <aside class="notes">
+      Sur chaque connexion, tcpdump produit un pcap et OpenSSL un keylog ; tshark retrouve les événements
+      (SYN, ClientHello, Finished, requête, réponse). On en déduit cinq intervalles. tls_to_app mesure le
+      délai one-way (≈ D), c’est notre étalon interne. Le pic RSS et le CPU proviennent de GNU time autour
+      du processus s_client.
+    </aside>
+  </section>
+
+  <!-- ============ 8 · STATS — PIPELINE ============ -->
+  <section>
+    <h2>Analyse — un pipeline apparié, une seule porte&nbsp;: <span class="code">valid()</span></h2>
+    <figure class="fig">
+      <img src="./assets/pipeline.svg" alt="Pipeline d'analyse statistique" style="max-height:38vh">
+    </figure>
+    <div class="math-rows">
+      <div class="mrow fragment">$$ \Delta_i = e2e_i^{X25519MLKEM768} - e2e_i^{X25519}$$</div>
+      <div class="mrow fragment">$$\bar{\Delta} \quad ; \quad s_\Delta = \sqrt{\tfrac{1}{n-1}\sum_i(\Delta_i-\bar\Delta)^2}
+         \quad ; \quad IC_{95} = \bar\Delta \pm t_{n-1,\,0.975}\,\frac{s_\Delta}{\sqrt n}$$</div>
+      <div class="mrow fragment">$$ d = \frac{\bar\Delta}{s_\Delta} \quad\text{(d de Cohen apparié)}$$</div>
+    </div>
+    <aside class="notes">
+      Idée forte : un même plan factoriel, un seul filtre de validation (status ok) appliqué partout,
+      puis pour chaque cellule on fusionne les deux algorithmes par run_id → la seulement la paire compte.
+      L’appariement fait disparaître les confusions : état de netem, entropie, jitter d’hôte, ordre d’exécution.
+      IC95 calculé avec la loi de Student à n−1 degrés (σ estimée), d de Cohen apparié = moyenne des Δ
+      divisée par leur écart-type.
+    </aside>
+  </section>
+
+  <!-- ============ 9 · STATS — TESTS ============ -->
+  <section>
+    <h2>Les statistiques de la décision</h2>
+    <div class="math-rows" style="font-size:0.6em">
+      <div class="mrow">t apparié&nbsp;: $t = \dfrac{\bar\Delta}{s_\Delta/\sqrt{n}}$  (≥ 3 paires, normalité des Δ)</div>
+      <div class="mrow">Wilcoxon signé&nbsp;: médianes, robuste à l’asymétrie (filet non paramétrique)</div>
+      <div class="mrow">Multiplicité&nbsp;: $p_{BH}$ (FDR, Benjamini–Hochberg) <em>et</em> Bonferroni</div>
+    </div>
+    <table style="font-size:0.55em">
+      <thead><tr><th>Question</th><th>Statistique</th><th>Sortie</th></tr></thead>
+      <tbody>
+        <tr><td>Ampleur &amp; direction</td><td>$\bar\Delta$, IC95, d de Cohen</td><td class="mono">tests_appariees.csv</td></tr>
+        <tr><td>Δ ≠ 0&nbsp;?</td><td>t apparié + Wilcoxon</td><td class="mono">tests_appariees.csv</td></tr>
+        <tr><td>Beaucoup de tests&nbsp;?</td><td>FDR (+ Bonferroni), $\star$ si $p_{BH} &lt; 0.05$</td><td class="mono">colonnes *_fdr *_bonf</td></tr>
+        <tr><td>Dépend du délai&nbsp;?</td><td>OLS avec interaction</td><td class="mono">regressions.txt</td></tr>
+      </tbody>
+    </table>
+    <div class="callout fragment" style="font-size:0.62em">
+      <span class="ttl">Cas dégénéré géré</span>
+      $s_\Delta = 0$ (p.ex. CPU immuable) → test non défini, rapport $d{=}0, p{=}1$ explicitement.
+    </div>
+    <aside class="notes">
+      Deux tests complémentaires : t apparié (paramétrique, puissant si les Δ sont quasi normaux) et
+      Wilcoxon (rangs, moins sensible aux pics de latence). Comme on teste ~5 métriques × 4 délais,
+      on corrige la multiplicité : FDR de Benjamini–Hochberg au risque 5 % (et Bonferroni en rappel).
+      Le cas sΔ=0 (deltas tous identiques) est géré dans le code pour ne pas planter le pipeline.
+    </aside>
+  </section>
+
+  <!-- ============ 10 · ETALONNAGE ============ -->
+  <section>
+    <h2>Croire d’abord au harnais&nbsp;: l’étalonnage <span class="figbadge">fig7_sanity.png</span></h2>
+    <div class="cols cols-13">
+      <div class="l">
+        <figure class="fig">
+          <img src="assets/figures/fig7_sanity.png" alt="fig7 : étalonnage tls_to_app ≈ D et e2e ≈ 2D"
+               onerror="this.style.outline='2px dashed #b0761b'">
+        </figure>
+      </div>
+      <div class="r">
+        <div class="math-rows" style="text-align:left">
+          <div class="mrow">$$tls\_to\_app \approx D \quad ; \quad e2e \approx 2D + c$$</div>
+        </div>
+        <ul class="list-clean small">
+          <li class="fragment">OLS (perte = 0)&nbsp;: pente <b>2.0304</b> ms/ms — <b>théorie respectée</b></li>
+          <li class="fragment">En d’autres termes&nbsp;: netem + extraction mesurent <b>ce qu’ils doivent mesurer</b>.</li>
+          <li class="fragment">Tout écart vu ensuite entre algorithmes est donc du <b>vrai signal cryptographique</b>,
+            pas du bruit de harnais.</li>
+        </ul>
+        <div class="honesty fragment">
+          <span class="ttl">Honnêteté critique (n = 8)</span>
+          La démo montre la <b>méthode et la direction</b> des effets — pas des estimations définitives.
+          L’étude complète (n = 30, 12 cellules) vit sur la branche principale.
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      L’argument de reproductibilité le plus fort du labo : la figure d’étalonnage. Si le one-way mesuré
+      (tls_to_app) vaut bien D et si e2e = 2D + constante, alors la chaîne de mesure est juste.
+      Ici la pente OLS est 2.0304 — le modèle théorique est vérifié au dixième. On peut donc lire les
+      comparaisons inter-algorithmes en confiance.
+    </aside>
+  </section>
+
+  <!-- ============ 11 · RESULTATS — TEMPS ============ -->
+  <section>
+    <h2>Résultats — où passe le temps&nbsp;? <span class="figbadge">fig5_phases.png</span></h2>
+    <div class="cols cols-13">
+      <div class="l">
+        <figure class="fig">
+          <img src="assets/figures/fig5_phases.png" alt="fig5 : répartition temporelle par phase"
+               onerror="this.style.outline='2px dashed #b0761b'">
+        </figure>
+      </div>
+      <div class="r">
+        <table style="font-size:0.55em">
+          <thead><tr><th>D (ms)</th><th>X25519 (ms)</th><th>Hybride (ms)</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>6.19</td><td>5.88</td></tr>
+            <tr><td>20</td><td>49.28</td><td>49.44</td></tr>
+            <tr><td>50</td><td>109.81</td><td>110.27</td></tr>
+            <tr><td>100</td><td>209.93</td><td>210.33</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-clean small">
+          <li class="fragment">Le handshake TLS ne pèse que <b>≈ 4–5 ms</b>&nbsp;; c’est le <b>délai réseau qui domine</b>.</li>
+          <li class="fragment">Le coût hybride est <b>découplé</b> du délai (ordonnées parallèles).</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="notes">
+      À délai 0, une connexion complète vaut ~6 ms, dont ~4 ms de handshake TLS. À 100 ms de délai egress,
+      l’e2e double presque exactement (209 → 210 ms). Les deux algorithmes se déplacent en parallèle :
+      l’écart entre ordonnées reste du niveau de la ms — c’est le résultat OLS de la prochaine slide.
+    </aside>
+  </section>
+
+  <!-- ============ 12 · RESULTATS — COUT HYBRIDE ============ -->
+  <section>
+    <h2>Le coût de l’hybride — écarts appariés <span class="figbadge">fig2 · fig6</span></h2>
+    <div class="cols cols-13">
+      <div class="l">
+        <figure class="fig"><img src="assets/figures/fig2_delta_apparie.png" style="max-height:30vh"
+          alt="fig2 : Δ appariés e2e avec IC95" onerror="this.style.outline='2px dashed #b0761b'"></figure>
+        <figure class="fig"><img src="assets/figures/fig6_ecdf_tls_handshake.png" style="max-height:26vh"
+          alt="fig6 : ECDF du handshake à 0/0" onerror="this.style.outline='2px dashed #b0761b'"></figure>
+      </div>
+      <div class="r">
+        <table style="font-size:0.52em">
+          <thead><tr><th>D</th><th>Δ e2e (ms)</th><th>d</th><th>Δ TLS (ms)</th><th>d</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>−0.32</td><td>−0.19</td><td>−0.60</td><td>−0.40</td></tr>
+            <tr><td>20</td><td>+0.15</td><td>+0.14</td><td>+0.13</td><td>+0.14</td></tr>
+            <tr><td>50</td><td>+0.46</td><td>+0.32</td><td>+0.45</td><td>+0.79</td></tr>
+            <tr><td>100</td><td>+0.40</td><td>+0.36</td><td>+0.27</td><td>+0.79</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-clean small">
+          <li class="fragment"><b>0&nbsp;ms d’écart typique</b>&nbsp;: des Δ de ± 0.1–0.6 ms, direction non stable.</li>
+          <li class="fragment">d de Cohen&nbsp;: petit → <b>effet modeste</b> même au délai 100/0.</li>
+          <li class="fragment"><b>Aucun Δ significatif après FDR</b> (p bruts ≈ 0.06 pour le handshake à 50/100).</li>
+          <li class="fragment">L’ECDF à 0/0 (à gauche)&nbsp;: la « signature crypto » des deux algorithmes se recouvre.</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="notes">
+      Lecture honnête : à D=0 l’hybride ressort même « plus rapide » (−0.32 ms), ailleurs il ajoute
+      quelques dixièmes. Les deltas de Cohen restent petits ; rien ne franchit le seuil FDR. Les p bruts
+      du handshake TLS à 50 et 100 ms (~0.06) suggèrent une tendance à vérifier avec n plus grand
+      (branch multiplicate n=30). ECDF : les distributions se recouvrent largement.
+    </aside>
+  </section>
+
+  <!-- ============ 13 · RESULTATS — OLS ============ -->
+  <section>
+    <h2>OLS — le surcoût est-il une constante&nbsp;? <span class="figbadge">regressions.txt</span></h2>
+    <div class="math-rows">
+      <div class="mrow">$$e2e = \beta_0 + \beta_1\,[\![hybride]\!] + \beta_2\,D + \beta_3\,[\![hybride]\!]\cdot D + \varepsilon$$</div>
+    </div>
+    <table style="font-size:0.5em">
+      <thead><tr><th>Coefficient</th><th>Estimation</th><th>t</th><th>p</th><th>Lecture</th></tr></thead>
+      <tbody>
+        <tr><td>$\beta_0$ (intercept)</td><td>7.51 ms</td><td>19.1</td><td>&lt; 0.001</td><td>base à D = 0</td></tr>
+        <tr><td>$\beta_1$ (hybride)</td><td>−0.10 ms</td><td>−0.18</td><td>0.861</td><td><b>pas d’effet fixe</b> détecté</td></tr>
+        <tr><td>$\beta_2$ (délai)</td><td class="delta-pos">2.0304 ms/ms</td><td>292.7</td><td>&lt; 0.001</td><td>confirme $e2e \approx 2D + c$</td></tr>
+        <tr><td>$\beta_3$ (hybride × délai)</td><td>+0.0064 ms/ms</td><td>0.66</td><td>0.515</td><td><b>pas d’interaction</b> : coût indépendant du délai</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <span class="ttl">n = 64 · R² = 0.9997 (adj 0.9996)</span>
+      Modèle 2 (dimension perte) <b>non estimable</b> ici : les données de la démo ne contiennent qu’une
+      seule valeur de perte (0 %). Limite assumée.
+    </div>
+    <aside class="notes">
+      Le modèle est « design-aware », fixé avant l’analyse (pas de data-mining), avec l’interaction
+      algorithm × délai. Résultat net : le coefficient de délai β2≈2 confirme la théorie ; β1 et β3 sont
+      indiscernables de zéro. Donc le coût du post-quantique, s’il existe, est un coût de calcul crypto
+      fixe, pas un coût qui s’amplifie avec la latence. La dimension perte n’a pas pu être estimée dans
+      la démo (une seule valeur) — c’est la limite que l’étude mère comble.
+    </aside>
+  </section>
+
+  <!-- ============ 14 · RESULTATS — MEMOIRE ============ -->
+  <section>
+    <h2>Empreinte mémoire du client <span class="figbadge">fig9 · fig10</span></h2>
+    <div class="cols cols-13">
+      <div class="l">
+        <figure class="fig"><img src="assets/figures/fig10_delta_memoire.png" style="max-height:32vh"
+          alt="fig10 : Δ appariés du pic RSS" onerror="this.style.outline='2px dashed #b0761b'"></figure>
+        <figure class="fig"><img src="assets/figures/fig9_memoire.png" style="max-height:26vh"
+          alt="fig9 : boîtes à moustaches du pic RSS" onerror="this.style.outline='2px dashed #b0761b'"></figure>
+      </div>
+      <div class="r">
+        <ul class="list-clean small">
+          <li class="fragment">Pic RSS moyen (32 runs)&nbsp;: <b>X25519 6 183 Ko</b> vs <b>hybride 6 171 Ko</b>.</li>
+          <li class="fragment">À 0/0, Δ apparié de <b>−39.5 Ko</b> (d = −0.36, p = 0.34&nbsp;: ns).</li>
+          <li class="fragment">Les IC95 (FIG.10) couvrent <b>zéro</b> partout&nbsp;: pas de surcoût mémoire net décelable.</li>
+          <li class="fragment">ML-KEM-768 dilué dans le processus <span class="code">s_client</span>&nbsp;:
+            un coût mémoire d’encodage de ~1–2 Ko est invisible face au ~6 Mo du process.</li>
+        </ul>
+        <div class="callout fragment" style="font-size:0.6em">
+          <span class="ttl">Interprétation</span>
+          Le pic RSS reflète l’allocation maximale du processus lors de la négociation — y compris le
+          partage de clés ML-KEM. Écart non statistiquement significatif.
+        </div>
+      </div>
+    </div>
+    <aside class="notes">
+      En clair : au niveau d’un processus TLS réel, la différence de mémoire est dans le bruit.
+      La signature ML-KEM-768 (encodages ~1-2 Ko en plus) est inférieure à la granularité d’allocation
+      d’OpenSSL. On complète par le d de Cohen : petit et négatif ici, i.e. aucune charge visible.
+    </aside>
+  </section>
+
+  <!-- ============ 15 · LIMITES ============ -->
+  <section>
+    <h2>Limites &amp; honnêteté statistique</h2>
+    <div class="statgrid">
+      <div class="cell"><b>Puissance</b><br>n = 8 → tests exigeants (≥ 3 paires), variance d’hôte conséquente.</div>
+      <div class="cell"><b>Champ réduit</b><br>la démo supprime la dimension <b>perte</b> (une seule valeur dans les données).</div>
+      <div class="cell"><b>Hébergement</b><br>un seul hôte rootless Podman — pas de généralisation multi-matérielle.</div>
+      <div class="cell"><b>Décisions</b><br>aucun Δ significatif après FDR → on parle <b>direction et ampleur</b>,
+        pas de significativité.</div>
+    </div>
+    <div class="honesty">
+      <span class="ttl">Ce que la démo prouve</span>
+      une méthode de mesure étalonnée &amp; reproductible (pente 2.03 ≈ 2D + c) et des <b>ordres de grandeur</b>.
+      Les estimations définitives appartiennent à l’étude complète n = 30 × 12 cellules.
+    </div>
+    <aside class="notes">
+      Trois limites à assumer en public : la puissance (n=8), le champ (pas de perte), l’hôte unique.
+      Conséquence : nous ne revendiquons pas de résultat « significatif », nous revendiquons une méthode
+      calibrée et des ordres de grandeur. La branche principale porte l’étude mère — c’est elle qui fonde
+      le rapport écrit.
+    </aside>
+  </section>
+
+  <!-- ============ 16 · REPRO / INGÉNIERIE ============ -->
+  <section>
+    <h2>Reproductibilité — l’ingénierie au service de la mesure</h2>
+    <ul class="list-clean">
+      <li class="fragment"><span class="code">./run.sh</span> → pipeline complet&nbsp;: build images, compose, benchmark, analyse.</li>
+      <li class="fragment">Analyse <b>conteneurisée</b> (pandas, scipy, statsmodels) + <b>environ.txt</b> (versions Numpy/Python épinglées).</li>
+      <li class="fragment">Conteneurs = isolation du bruit d’hôte&nbsp;; capture et keylog = preuve de bout en bout.</li>
+      <li class="fragment">L’<b>étalonnage netem intégré</b> (FIG.7) est l’argument reproductibilité n°1.</li>
+      <li class="fragment">Plan piloté par variables d’environnement → rejoue en grandeur nature (12 cellules × 30).</li>
+    </ul>
+    <div class="callout fragment" style="font-size:0.62em">
+      <span class="ttl">Ce support</span>
+      deck reveal.js <b>auto-suffisant hors ligne</b>&nbsp;: reveal.js + MathJax en local (<span class="mono">vendors/</span>),
+      figures issues de <span class="mono">lab/analysis_out/</span> de ce run.
+    </div>
+    <aside class="notes">
+      La fiabilité d’une étude benchmark repose sur trois piliers : un point d’entrée unique, des versions
+      figées, et une chaîne de mesure vérifiée. Ici chacun correspond à une pièce du labo. Côté présentation :
+      tout est embarqué hors ligne (reveal.js et MathJax en local), on peut donc la servir sans réseau.
+    </aside>
+  </section>
+
+  <!-- ============ 17 · CONCLUSION ============ -->
+  <section>
+    <h2>Conclusions</h2>
+    <div class="statgrid">
+      <div class="cell fragment"><b>Faisable dès aujourd’hui</b><br>OpenSSL 3.5 négocie X25519MLKEM768 nativement
+        — la migration PQ n’attend pas le protocole.</div>
+      <div class="cell fragment"><b>Coût mesurable … et modeste</b><br>Δ sub-ms sur e2e, non significatifs à n = 8&nbsp;;
+        coût <b>stable</b> quelle que soit la latence (β₃ ≈ 0).</div>
+      <div class="cell fragment"><b>Mémoire neutre</b><br>aucun surcoût RSS net détecté (≈ 6 Mo, Δ ≈ 0).</div>
+      <div class="cell fragment"><b>Harnais validé</b><br>pente 2.03 ≈ 2D + c&nbsp;: les mesures sont des trucs
+        réels, l’étude est rejouable.</div>
+    </div>
+    <div class="callout fragment" style="font-size:0.62em">
+      <span class="ttl">Prochaine étape</span>
+      rejouer le plan complet (perte × 12 cellules × n = 30) → rapport écrit fondé sur l’estimation,
+      pas sur la démo.
+    </div>
+    <aside class="notes">
+      Bilan en quatre points : la voie hybride est opérationnelle, son coût est de l’ordre du bruit à n=8
+      et indépendant du délai, la mémoire est neutre, et le harnais est vérifié. Ce qui manque pour des
+      conclusions chiffrées : la puissance de l’étude mère.
+    </aside>
+  </section>
+
+  <!-- ============ 18 · MERCI ============ -->
+  <section class="title">
+    <h1 style="font-size:2em">Merci — questions&nbsp;?</h1>
+    <p class="thesis">Mesurer le post-quantique, c’est déjà préparer la migration.</p>
+    <div class="chips">
+      <span class="chip">FIPS 203 (ML-KEM)</span>
+      <span class="chip">OpenSSL 3.5</span>
+      <span class="chip">RFC 9180 / IANA TLS groups</span>
+      <span class="chip">NIST NISTIR 8545 (post-quantum directory)</span>
+    </div>
+    <p class="subtle" style="margin-top:1em">
+      <span class="mono">lab/run.sh</span> · sorties dans <span class="mono">lab/analysis_out/</span> ·
+      support auto-suffisant dans <span class="mono">presentation/</span>
+    </p>
+    <aside class="notes">
+      Références : NIST FIPS 203 (ML-KEM/Kyber), migration hybride X25519MLKEM768 dans OpenSSL 3.5,
+      registre IANA des groupes TLS, feuille de route NIST NISTIR 8545. Le code et les sorties du run
+      sont livrés dans le dépôt — la démo tient en une commande.
+    </aside>
+  </section>
+
+</div>
+</div>
+
+<script src="./vendor/reveal/reveal.js"></script>
+<script src="./vendor/reveal/plugin/notes.js"></script>
+<script src="./vendor/reveal/plugin/highlight.js"></script>
+<script src="./vendor/reveal/plugin/math.js"></script>
+<script>
+  Reveal.initialize({
+    width: 1280,
+    height: 720,
+    hash: true,
+    controls: true,
+    progress: true,
+    slideNumber: 'c/t',
+    center: true,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    backgroundTransition: 'fade',
+    plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax3],
+    mathjax3: {
+      mathjax: 'vendor/mathjax/tex-mml-svg.js',
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      options: {
+        enableMenu: false,
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      a11y: { speech: false, 'semantic-enrich': false },
+      startup: {
+        ready: () => {
+          MathJax.startup.defaultReady();
+          MathJax.startup.promise.then(() => { Reveal.layout(); });
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>

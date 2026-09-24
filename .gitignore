@@ -6,3 +6,8 @@ certs/*.csr
 certs/*.srl
 __pycache__/
 *.pyc
+
+# presentation : dossier reveal.js autonome (aucune dépendance npm committée)
+presentation/node_modules/
+presentation/package.json
+presentation/package-lock.json

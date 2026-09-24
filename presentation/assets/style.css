@@ -1,0 +1,109 @@
+:root {
+  --accent: #8b3d8b;
+  --accent2: #2a5db0;
+  --ok: #1f7a33;
+  --warn: #b0761b;
+  --muted: #6b7280;
+  --code-bg: #f4f1e9;
+}
+
+.reveal {
+  font-family: "Source Sans 3", "Segoe UI", "DejaVu Sans", system-ui, sans-serif;
+  font-size: 30px;
+}
+
+.reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+  font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.reveal h1 { font-size: 1.6em; color: #1f2937; }
+.reveal h2 { font-size: 1.25em; color: #1f2937; margin-bottom: 0.4em; }
+.reveal h3 { font-size: 0.95em; color: var(--accent); margin-bottom: 0.3em; }
+
+.reveal .subtle { color: var(--muted); font-size: 0.7em; }
+
+.reveal section.title h1 { color: var(--accent); font-size: 1.9em; }
+.reveal section.title .thesis {
+  font-size: 0.85em; color: #374151; margin-top: 0.4em;
+}
+
+.kicker {
+  display: inline-block; color: var(--accent); font-size: 0.55em;
+  letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600;
+  border-bottom: 2px solid var(--accent); padding-bottom: 2px; margin-bottom: 10px;
+}
+
+ul.list-clean { list-style: none; }
+ul.list-clean li { margin: 0.35em 0; }
+
+.small { font-size: 0.62em; }
+.tiny { font-size: 0.5em; }
+
+/* two-column layouts */
+.cols { display: flex; gap: 28px; align-items: flex-start; justify-content: center; }
+.cols > div { flex: 1 1 0; min-width: 0; }
+.cols.cols-13 > div.l { flex: 1.3; }
+.cols.cols-13 > div.r { flex: 1; }
+
+/* callouts */
+.callout, .honesty {
+  border-radius: 8px; padding: 14px 18px; margin: 10px 0;
+  text-align: left; font-size: 0.72em; line-height: 1.35;
+}
+.callout { background: #eef2fa; border-left: 5px solid var(--accent2); }
+.honesty { background: #fdf3e3; border-left: 5px solid var(--warn); }
+.callout .ttl, .honesty .ttl { font-weight: 700; font-size: 1.05em; display: block; margin-bottom: 4px; }
+.callout.code, .honesty.code { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 0.58em; white-space: pre; }
+.honesty .ttl { color: #925302; }
+.callout .ttl { color: #1d3f7a; }
+
+/* tables */
+.reveal table { margin: 0.3em auto; font-size: 0.6em; border-collapse: collapse; }
+.reveal table th { color: var(--accent2); font-weight: 700; border-bottom: 2px solid #cfd6e4; padding: 4px 10px; }
+.reveal table td { padding: 4px 10px; border-bottom: 1px solid #e3e7ee; text-align: center; }
+.reveal table tbody tr:last-child td { border-bottom: none; }
+.reveal table .cls { background: #f4f1e9; }
+reveal table tr.sig td { color: var(--ok); }
+
+/* figures */
+.reveal figure { margin: 0; }
+.reveal figure.fig { margin: 8px 0; }
+.reveal figure.fig img { max-height: 62vh; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.18); }
+.reveal figure.side img { max-height: 50vh; }
+.reveal figcaption { font-size: 0.5em; color: var(--muted); margin-top: 6px; }
+.reveal .figbadge {
+  display: inline-block; background: var(--accent); color: #fff;
+  border-radius: 4px; font-size: 0.5em; font-weight: 700;
+  padding: 2px 8px; vertical-align: middle; margin-left: 6px;
+}
+
+/* mono + inline code */
+.code, code, .mono { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; }
+.reveal code { background: var(--code-bg); padding: 0 5px; border-radius: 4px; font-size: 0.7em; }
+
+/* math blocks */
+.reveal .math-rows { font-size: 0.55em; text-align: center; }
+.reveal .math-rows .mrow { margin: 8px 0; }
+
+/* horizontal rule chips */
+.chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+.chip {
+  border: 1px solid #cfd6e4; border-radius: 999px; padding: 4px 14px;
+  font-size: 0.6em; color: #374151; background: #fafbfd;
+}
+
+/* stat table "answer" bullets */
+.statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; margin-top: 6px; }
+.statgrid .cell { background: #fafbfd; border: 1px solid #e6e9f0; border-radius: 8px; padding: 10px 12px; font-size: 0.62em; line-height: 1.35; }
+.statgrid .cell b { color: var(--accent2); }
+
+/* big numbers */
+.bignum { font-size: 1.9em; font-weight: 800; color: var(--accent2); }
+.bignum .unit { font-size: 0.5em; color: var(--muted); font-weight: 400; }
+.delta-pos { color: #b3541f; }
+.delta-neg { color: var(--ok); }
+
+/* footer slide numbers hidden on title by default */
+.slide-number { font-size: 14px; }

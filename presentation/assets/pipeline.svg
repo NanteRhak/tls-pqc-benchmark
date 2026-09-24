@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="300" viewBox="0 0 1120 300" font-family="Segoe UI, DejaVu Sans, sans-serif">
+  <defs>
+    <marker id="parrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+
+  <!-- 1. CSV -->
+  <rect x="20" y="110" width="185" height="90" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+  <text x="112" y="143" text-anchor="middle" font-size="14.5" font-weight="700" fill="#374151">64 runs bruts</text>
+  <text x="112" y="166" text-anchor="middle" font-size="12.5" fill="#6b7280">benchmark_results.csv</text>
+  <text x="112" y="186" text-anchor="middle" font-size="12.5" fill="#6b7280">2 algos × 4 délais × 8</text>
+
+  <!-- 2. valid gate -->
+  <line x1="205" y1="155" x2="262" y2="155" stroke="#6b7280" stroke-width="2" marker-end="url(#parrow)"/>
+  <rect x="262" y="120" width="180" height="70" rx="12" fill="#fdf3e3" stroke="#b0761b" stroke-width="2.5"/>
+  <text x="352" y="150" text-anchor="middle" font-size="14.5" font-weight="700" fill="#925302">valid()</text>
+  <text x="352" y="172" text-anchor="middle" font-size="11.5" fill="#6b7280">gate unique : status ok &amp; e2e</text>
+  <text x="352" y="186" text-anchor="middle" font-size="11.5" fill="#6b7280">toutes figures + tableaux</text>
+  <text x="80" y="100" font-size="12" fill="#8b3d8b">PRÉPARATION</text>
+
+  <!-- 3. summary -->
+  <line x1="442" y1="155" x2="502" y2="155" stroke="#6b7280" stroke-width="2" marker-end="url(#parrow)"/>
+  <rect x="502" y="120" width="175" height="70" rx="12" fill="#eef2fa" stroke="#2a5db0" stroke-width="2"/>
+  <text x="590" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#1d3f7a">résumé / cellule</text>
+  <text x="590" y="172" text-anchor="middle" font-size="11.5" fill="#4b5563">n, moyenne, médiane, σ, SE,</text>
+  <text x="590" y="186" text-anchor="middle" font-size="11.5" fill="#4b5563">IC95 (t), IQR</text>
+
+  <!-- 4. paired delta -->
+  <line x1="677" y1="155" x2="740" y2="155" stroke="#6b7280" stroke-width="2" marker-end="url(#parrow)"/>
+  <rect x="740" y="120" width="185" height="70" rx="12" fill="#f1eaf4" stroke="#8b3d8b" stroke-width="2"/>
+  <text x="832" y="148" text-anchor="middle" font-size="14" font-weight="700" fill="#8b3d8b">Δ appariés par run_id</text>
+  <text x="832" y="170" text-anchor="middle" font-size="11.5" fill="#4b5563">fusion hybride − classique</text>
+  <text x="832" y="186" text-anchor="middle" font-size="11.5" fill="#4b5563">mêmes conditions, même ordre</text>
+
+  <!-- 5. tests -->
+  <line x1="925" y1="155" x2="990" y2="155" stroke="#6b7280" stroke-width="2" marker-end="url(#parrow)"/>
+  <rect x="990" y="110" width="112" height="90" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+  <text x="1046" y="142" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">tests</text>
+  <text x="1046" y="163" text-anchor="middle" font-size="11" fill="#4b5563">t apparié</text>
+  <text x="1046" y="179" text-anchor="middle" font-size="11" fill="#4b5563">Wilcoxon · d</text>
+  <text x="1046" y="195" text-anchor="middle" font-size="11" fill="#4b5563">FDR / Bonf.</text>
+
+  <!-- outputs -->
+  <rect x="502" y="240" width="600" height="44" rx="10" fill="#e9f4eb" stroke="#1f7a33" stroke-width="2"/>
+  <text x="802" y="258" text-anchor="middle" font-size="13" fill="#1f7a33">sorties : resume_conditions.csv · tests_appariees.csv · regressions.txt · 10 figures</text>
+  <text x="802" y="276" text-anchor="middle" font-size="12" fill="#555">rapport analyse.md — écrit en français, verdicts condition par condition</text>
+  <line x1="590" y1="190" x2="590" y2="240" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#parrow)"/>
+  <line x1="832" y1="190" x2="832" y2="240" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#parrow)"/>
+
+  <text x="900" y="105" font-size="12" fill="#8b3d8b">ANALYSE STATISTIQUE</text>
+</svg>
