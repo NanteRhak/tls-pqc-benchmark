@@ -93,9 +93,24 @@ execute_case() {
     set -e
 
     if (( rc == 0 )); then status=ok; else status=fail; fi
-    # Laisse le temps a la capture (buffer libpcap) de drainer les trames,
-    # sinon la sauvegarde du pcapng est vide apres kill -TERM.
+    # Laisse la capture drainer son buffer avant kill -TERM. Un simple delai
+    # fixe est fragile : selon l'hote, tcpdump peut mettre ~0.7 s a ecrire les
+    # trames recues (le pcapng reste alors vide apres TERM). On attend donc que
+    # l'ecriture commence puis s'arrete (auto-etallonage, borne par un delai max).
     sleep "$CAP_END_SLEEP"
+    local i size
+    for i in $(seq 1 50); do
+      size=$(stat -c %s "$pcap" 2>/dev/null || echo 0)
+      [ "${size:-0}" -gt 24 ] && break
+      sleep 0.1
+    done
+    for i in $(seq 1 30); do
+      local before after
+      before=$(stat -c %s "$pcap" 2>/dev/null || echo 0)
+      sleep 0.1
+      after=$(stat -c %s "$pcap" 2>/dev/null || echo 0)
+      [ "$after" = "$before" ] && break
+    done
     kill -TERM "$tcpdump_pid" 2>/dev/null || true
     wait "$tcpdump_pid" 2>/dev/null || true
 
@@ -105,7 +120,7 @@ execute_case() {
       python3 /scripts/extract_metrics.py "$pcap" "$keylog" "$group" "$delay" "$loss" "$run" "$ts" "$rc" "$status" \
         "$MEM_RSS" "$MEM_CPU_U" "$MEM_CPU_S" >> "$OUT"
     else
-      printf '%s,%s,%s,%s,%s,%s,%s,,,,,,,,%s,%s,%s\n' \
+      printf '%s,%s,%s,%s,%s,%s,%s,,,,,,%s,%s,%s\n' \
         "$ts" "$run" "$group" "$delay" "$loss" "$status" "$rc" \
         "$MEM_RSS" "$MEM_CPU_U" "$MEM_CPU_S" >> "$OUT"
     fi

@@ -80,7 +80,7 @@ RUNS_PER_CASE=5 BENCH_CASES="0:0 100:0" ./run.sh
 | `RUNS_PER_CASE` | `8` | repetitions per (delay, loss, algorithm) cell — paired tests need ≥ 3 |
 | `BENCH_CASES` | `0:0 20:0 50:0 100:0` | cells `"delay:loss"` to test |
 | `CAP_START_SLEEP` | `0.3` | capture warm-up before the client (s) |
-| `CAP_END_SLEEP` | `0.3` | libpcap drain before `kill -TERM` (s) |
+| `CAP_END_SLEEP` | `0.3` | capture drain floor before `kill -TERM` (s; the capture waits for the write to settle, self-calibrated) |
 
 Restore the **full 12-cell plan** of the parent study:
 

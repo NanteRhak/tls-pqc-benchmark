@@ -48,7 +48,7 @@ trap cleanup EXIT INT TERM
 "${COMPOSE[@]}" up -d
 
 for attempt in $(seq 1 30); do
-  if podman exec tls_client sh -c 'nc -z 172.28.0.2 4433' >/dev/null 2>&1; then
+  if podman exec tls_client sh -c 'nc -z -w 1 172.28.0.2 4433' >/dev/null 2>&1; then
     break
   fi
   sleep 1

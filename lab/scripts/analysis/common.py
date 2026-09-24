@@ -56,7 +56,11 @@ def summary(series: pd.Series) -> dict[str, float]:
     mean = float(np.mean(s))
     std = float(np.std(s, ddof=1)) if n > 1 else 0.0
     se = std / np.sqrt(n)
-    lo, hi = sst.t.interval(0.95, max(n - 1, 1), loc=mean, scale=se)
+    # Serie constante (se == 0) : IC degenere, t.interval(scale=0) avertit.
+    if se == 0:
+        lo = hi = mean
+    else:
+        lo, hi = sst.t.interval(0.95, max(n - 1, 1), loc=mean, scale=se)
     q1, q3 = np.percentile(s, [25, 75])
     return {
         "n": n, "mean": mean, "median": float(np.median(s)), "std": std,

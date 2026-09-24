@@ -96,8 +96,13 @@ def build_paired_tests(df: pd.DataFrame, out: Path) -> None:
             if len(sub) < 3:
                 continue
             delta = sub["X25519MLKEM768"].to_numpy() - sub["X25519"].to_numpy()
-            t_stat, p_val = sst.ttest_rel(sub["X25519MLKEM768"], sub["X25519"])
-            w_stat, w_pval = sst.wilcoxon(sub["X25519MLKEM768"], sub["X25519"])
+            sd_delta = float(np.std(delta, ddof=1))
+            if sd_delta == 0:
+                # Deltas tous identiques : tests apparies degeneres (p ex. CPU tout a 0).
+                t_stat, p_val, w_stat, w_pval = 0.0, 1.0, 0.0, 1.0
+            else:
+                t_stat, p_val = sst.ttest_rel(sub["X25519MLKEM768"], sub["X25519"])
+                w_stat, w_pval = sst.wilcoxon(sub["X25519MLKEM768"], sub["X25519"])
             rows.append({
                 "egress_delay_ms": delay, "egress_loss_pct": loss, "metric": metric,
                 "n_paires": int(len(sub)),
@@ -157,6 +162,8 @@ def phase_decomposition(df: pd.DataFrame, out: Path) -> None:
     v = valid(df)
     rows = []
     for (algo, delay, loss), g in v.groupby(["algorithm", "egress_delay_ms", "egress_loss_pct"]):
+        if not len(g):
+            continue
         row = {"algorithm": algo, "egress_delay_ms": delay, "egress_loss_pct": loss}
         for ph in PHASES:
             row[ph] = float(g[ph].mean())

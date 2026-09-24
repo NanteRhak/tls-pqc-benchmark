@@ -48,13 +48,21 @@ def _save(fig: plt.Figure, out: Path, name: str) -> None:
 def fig1_violin(df: pd.DataFrame, out: Path) -> None:
     """e2e_ms par algorithme, un panneau par délai, pertes en abscisse."""
     v = valid(df)
-    fig, axes = plt.subplots(1, 4, figsize=(16, 4), sharey=True)
-    for ax, delay in zip(axes, DELAYS):
+    delays = sorted(v["egress_delay_ms"].unique().tolist())
+    if not delays:
+        print("[plots] fig1: aucune donnee valide")
+        return
+    fig, axes = plt.subplots(1, len(delays), figsize=(16, 4), sharey=True)
+    if len(delays) == 1:
+        axes = [axes]
+    for ax, delay in zip(axes, delays):
         sub = v[v["egress_delay_ms"] == delay]
         losses = sorted(sub["egress_loss_pct"].unique().tolist())
         for algo in ALGOS:
             data = [sub[(sub["algorithm"] == algo) & (sub["egress_loss_pct"] == l)]["e2e_ms"].to_numpy()
                     for l in losses]
+            if not data or all(len(x) == 0 for x in data):
+                continue
             pos = [l + (0.15 if algo == ALGOS[0] else -0.15) for l in range(len(losses))]
             parts = ax.violinplot(
                 data, positions=pos, widths=0.28, showextrema=False, showmeans=False, showmedians=True)
@@ -113,20 +121,24 @@ def fig2_delta(df: pd.DataFrame, tests: pd.DataFrame, out: Path) -> None:
 
 def fig3_delai(df: pd.DataFrame, out: Path) -> None:
     """e2e_ms vs délai (perte=0), moyenne ± IC95 + référence théorique 2D+c."""
-    v = valid(df[(valid(df)["egress_loss_pct"] == 0)])
+    v = valid(df)
+    v0 = v[v["egress_loss_pct"] == 0]
     fig, ax = plt.subplots(figsize=(8, 4.6))
     for algo in ALGOS:
-        g = v[v["algorithm"] == algo]
+        g = v0[v0["algorithm"] == algo]
+        dd = [d for d in DELAYS if g[g["egress_delay_ms"] == d]["e2e_ms"].size >= 2]
+        if not dd:
+            continue
         means, los, his = [], [], []
-        for d in DELAYS:
+        for d in dd:
             s = g[g["egress_delay_ms"] == d]["e2e_ms"]
             m, sd, n = s.mean(), s.std(ddof=1), s.size
             se = sd / np.sqrt(n)
             lo, hi = sst.t.interval(0.95, n - 1, loc=m, scale=se)
             means.append(m); los.append(lo); his.append(hi)
         c0 = means[0]
-        xx = np.array(DELAYS, dtype=float)
-        ax.errorbar(DELAYS, means, yerr=[np.subtract(means, los), np.subtract(his, means)],
+        xx = np.array(dd, dtype=float)
+        ax.errorbar(dd, means, yerr=[np.subtract(means, los), np.subtract(his, means)],
                     marker="o", capsize=3, color=C_ALGO[algo], label=ALGO_LABELS[algo])
         ax.plot(xx, 2 * xx + c0, ls="--", color=C_ALGO[algo], alpha=0.55,
                 label=f"référence 2·D + {c0:.1f} ms")
@@ -200,6 +212,9 @@ def fig6_ecdf(df: pd.DataFrame, out: Path) -> None:
     """Distribution de tls_handshake_ms à d0/l0 : signature crypto de l'algorithme."""
     v = valid(df)
     sub = v[(v["egress_delay_ms"] == 0) & (v["egress_loss_pct"] == 0)]
+    if not len(sub):
+        print("[plots] fig6: aucune donnee a 0/0")
+        return
     n_cla = int(len(sub[sub["algorithm"] == ALGOS[0]]))
     n_hye = int(len(sub[sub["algorithm"] == ALGOS[1]]))
     fig, ax = plt.subplots(figsize=(7.5, 4.4))
@@ -218,14 +233,18 @@ def fig6_ecdf(df: pd.DataFrame, out: Path) -> None:
 
 def fig7_sanity(df: pd.DataFrame, out: Path) -> None:
     """Validation : tls_to_app ≈ D (pente 1) et e2e ≈ 2D + c (pente 2)."""
-    v = valid(df[(valid(df)["egress_loss_pct"] == 0)])
+    v = valid(df)
+    v0 = v[v["egress_loss_pct"] == 0]
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.4))
     for algo in ALGOS:
-        g = v[v["algorithm"] == algo]
-        ms = [g[g["egress_delay_ms"] == d]["tls_to_app_ms"].mean() for d in DELAYS]
-        es = [g[g["egress_delay_ms"] == d]["e2e_ms"].mean() for d in DELAYS]
-        axes[0].plot(DELAYS, ms, marker="o", color=C_ALGO[algo], label=ALGO_LABELS[algo])
-        axes[1].plot(DELAYS, es, marker="o", color=C_ALGO[algo], label=ALGO_LABELS[algo])
+        g = v0[v0["algorithm"] == algo]
+        dd = sorted(g["egress_delay_ms"].unique().tolist())
+        if not dd:
+            continue
+        ms = [g[g["egress_delay_ms"] == d]["tls_to_app_ms"].mean() for d in dd]
+        es = [g[g["egress_delay_ms"] == d]["e2e_ms"].mean() for d in dd]
+        axes[0].plot(dd, ms, marker="o", color=C_ALGO[algo], label=ALGO_LABELS[algo])
+        axes[1].plot(dd, es, marker="o", color=C_ALGO[algo], label=ALGO_LABELS[algo])
     axes[0].plot(DELAYS, DELAYS, ls="--", color="#333333", lw=1, label="référence D")
     axes[1].plot(DELAYS, [2 * d + 6.0 for d in DELAYS], ls="--", color="#333333", lw=1,
                  label="référence 2D + 6 ms")
