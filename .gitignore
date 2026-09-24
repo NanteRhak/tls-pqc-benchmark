@@ -1,0 +1,8 @@
+raw_data/
+analysis_out/
+certs/*.crt
+certs/*.key
+certs/*.csr
+certs/*.srl
+__pycache__/
+*.pyc

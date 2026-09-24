@@ -1,0 +1,44 @@
+services:
+  tls_server:
+    build: .
+    image: localhost/lab-tls-bench:latest
+    container_name: tls_server
+    volumes:
+      - ./certs:/certs:ro,z
+      - ./scripts:/scripts:ro,z
+    networks:
+      bench_net:
+        ipv4_address: 172.28.0.2
+    command: >-
+      openssl s_server
+      -cert /certs/server.crt
+      -key /certs/server.key
+      -accept 4433
+      -www
+      -quiet
+      -tls1_3
+
+  tls_client:
+    build: .
+    image: localhost/lab-tls-bench:latest
+    container_name: tls_client
+    depends_on:
+      - tls_server
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./certs:/certs:ro,z
+      - ./raw_data:/raw_data:z
+      - ./scripts:/scripts:ro,z
+    networks:
+      bench_net:
+        ipv4_address: 172.28.0.3
+    entrypoint: ["tail", "-f", "/dev/null"]
+
+networks:
+  bench_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
