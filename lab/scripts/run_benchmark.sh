@@ -10,7 +10,7 @@ mkdir -p /raw_data
 printf '%s\n' "$HEADER" > "$OUT"
 
 command -v tc >/dev/null
-command -v tshark >/dev/null
+command -v tcpdump >/dev/null
 command -v openssl >/dev/null
 command -v /usr/bin/time >/dev/null
 [[ "$(openssl version | awk '{print $2}')" == 3.5.* ]] || { echo "OpenSSL 3.5.x requis" >&2; exit 1; }
@@ -66,8 +66,8 @@ execute_case() {
     memf="/raw_data/mem_${group}_d${delay}_l${loss}_r${run}.txt"
 
     rm -f "$pcap" "$keylog" "$err" "$memf"
-    tshark -i eth0 -w "$pcap" -q >/dev/null 2>"$err" &
-    local tshark_pid=$!
+    tcpdump -i eth0 -U -w "$pcap" >/dev/null 2>"$err" &
+    local tcpdump_pid=$!
     sleep 1
 
     set +e
@@ -89,8 +89,8 @@ execute_case() {
     # Laisse le temps a la capture (buffer libpcap) de drainer les trames,
     # sinon la sauvegarde du pcapng est vide apres kill -TERM.
     sleep 1
-    kill -TERM "$tshark_pid" 2>/dev/null || true
-    wait "$tshark_pid" 2>/dev/null || true
+    kill -TERM "$tcpdump_pid" 2>/dev/null || true
+    wait "$tcpdump_pid" 2>/dev/null || true
 
     read_mem_file "$memf"
 
