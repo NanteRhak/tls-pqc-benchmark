@@ -1,0 +1,6 @@
+lab/raw_data/
+lab/analysis_out/
+lab/certs/*
+!lab/certs/make_certs.sh
+__pycache__/
+*.pyc
