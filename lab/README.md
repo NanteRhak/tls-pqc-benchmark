@@ -5,14 +5,12 @@ This lab measures the operational impact of the **post-quantum hybrid key exchan
 classical **`X25519`**, over **TLS 1.3** connections, under simulated WAN conditions
 (latency and packet loss) applied with `tc netem`.
 
-It also measures the **resource footprint** (memory and CPU time) of each algorithm,
-client side.
-
 It is designed to be **100% Podman**: no dependency on Docker or `docker-compose`.
 
-This branch is the **measurement harness only**. The statistical analysis that used to
-live here is being rewritten from scratch; `Dockerfile.analysis` and
-`requirements-analysis.txt` are parked for that work and are not wired to anything yet.
+This branch is the **measurement harness only**. It produces raw captures plus a
+timing index; the statistical analysis is being rewritten and is not here yet.
+`Dockerfile.analysis` and `requirements-analysis.txt` are parked for that work and are
+not wired to anything.
 
 ---
 
@@ -33,12 +31,11 @@ Each connection also writes, in `raw_data/`:
 - `trace_<algo>_d<delay>_l<loss>_r<run>.pcapng` — network capture (tcpdump)
 - `key_<algo>_d<delay>_l<loss>_r<run>.log` — TLS secrets (SSLKEYLOGFILE) needed to
   decrypt the pcap
+- `client_<algo>_d<delay>_l<loss>_r<run>.err` — client log (OpenSSL stderr)
 
-Per-run working files — `client_<algo>_...err` (client log) and
-`mem_<algo>_...txt` (raw GNU time output) — are deleted once the CSV row has been
-written. They are kept **only when the connection failed**, where the `.err` file is
-the only diagnostic available. Keeping the pcaps and keylogs means metrics can be
-re-extracted from a previous run without re-capturing.
+All three are kept for every run, including successful ones, so that metrics can be
+re-extracted from a previous run without re-capturing. `run_meta.txt` records the
+conditions the captures were taken under — see §5.
 
 ---
 
@@ -54,7 +51,7 @@ re-extracted from a previous run without re-capturing.
 |  |  172.28.0.2           |     |  172.28.0.3             | |
 |  |  openssl s_server     |<----|  tcpdump + tc netem     | |
 |  |  TLS 1.3 :4433        |     |  openssl s_client       | |
-|  |  -www                 |     |  GNU time (MaxRSS+CPU)  | |
+|  |  -www                 |     |  extract_metrics.py     | |
 |  +-----------------------+     |  tshark (offline)       | |
 |                                +-------------------------+ |
 +-----------------------------------------------------------+
@@ -66,35 +63,16 @@ re-extracted from a previous run without re-capturing.
 - Capture uses `tcpdump`; `tshark` is used offline, on the finished pcap, to derive the
   phase timings.
 
-### Why GNU time for the resource metrics
+### Why no resource measurement
 
-To measure memory and CPU for the `openssl s_client` process, we use **GNU time**
-(`/usr/bin/time -f '%M|%U|%S'`), provided by the Alpine `time` package.
+An earlier version of this harness measured peak RSS and CPU time for the
+`openssl s_client` process, using GNU time (`/usr/bin/time -f '%M|%U|%S'`) and writing
+one `mem_<algo>_*.txt` per connection.
 
-**Why GNU time rather than an alternative?**
-
-| Approach | Advantage | Drawback |
-|---|---|---|
-| **GNU time** (chosen) | Measures peak RSS (`%M`) and CPU (`%U`, `%S`) via `getrusage(RUSAGE_CHILDREN)` — reliable regardless of process duration. No code instrumentation. | Adds the `time` package to the image. |
-| Polling `/proc/<pid>/status` (VmHWM) | No extra dependency. | Can miss the peak on short connections (< 5 ms). Needs an external polling script. |
-| `resource.getrusage()` in Python | No external dependency. | Requires rewriting the launcher in Python. Python's `ru_maxrss` covers direct children only — unreliable under `timeout`. |
-| `podman stats` | No instrumentation. | Measures whole-container memory (openssl + tcpdump + shell), not attributable per run or per algorithm. |
-
-The peak RSS reported by GNU time corresponds to the maximum resident set reached by the
-`openssl s_client` process over its whole lifetime (including the `timeout` fork). It is
-the standard Linux metric for peak resident memory.
-
-**Client-side choice**: `openssl s_client` is the process performing the cryptographic
-work client side (X25519 or ML-KEM-768 key generation). `openssl s_server` is a
-long-lived process handling every connection, so per-run memory isolation server side
-would require spawning a server per connection on a dedicated port, or instrumenting
-`/proc` from another container. The client-side memory delta (hybrid − classical) is the
-signal relevant to comparing the two schemes.
-
-**Metric limits**: the peak RSS includes the code and data pages of `libcrypto` (AES,
-SHA, TLS state machine) — not just the incremental ML-KEM allocation. The **paired
-delta** (hybrid − classical) isolates the hybrid scheme's incremental cost, because the
-common components cancel in the subtraction.
+**Those metrics are gone from this branch.** Resource usage is out of scope for the
+current work, so the measurement, the `time` package and the three corresponding CSV
+columns have all been removed rather than merely ignored downstream. The captures still
+contain everything needed to measure memory or CPU later, if that analysis comes back.
 
 ---
 
@@ -102,12 +80,12 @@ common components cancel in the subtraction.
 
 | File | Role |
 |---|---|
-| `Dockerfile` | Alpine Edge image (bash, OpenSSL 3.5, tshark, tcpdump, tc, python3, nc, GNU time). |
+| `Dockerfile` | Alpine Edge image (bash, OpenSSL 3.5, tshark, tcpdump, tc, python3, nc). |
 | `podman-compose.yml` | Defines the network and the two containers (fixed IPs, capabilities, volumes). |
-| `run.sh` | Entry point: single build, starts the stack, waits for the server, runs the benchmark, prints the CSV path. |
+| `run.sh` | Entry point: build the image if absent, start the stack, wait for the server, write the provenance file, run the harness. |
 | `certs/setup_certs.sh` | Generates a CA and a server certificate (RSA 2048, SAN `tls-server`) if absent. |
-| `scripts/run_benchmark.sh` | Measurement loop: netem → capture → `openssl s_client` (under GNU time) → metric extraction. |
-| `scripts/extract_metrics.py` | Reads the pcap (with the TLS key log) and emits one CSV row (15 columns). |
+| `scripts/run_benchmark.sh` | Measurement loop: netem → capture → `openssl s_client` → metric extraction. |
+| `scripts/extract_metrics.py` | Reads the pcap (with the TLS key log) and emits one CSV row (12 columns). |
 | `Dockerfile.analysis` | **Parked.** Python 3.12-slim analysis image, retained for the statistics rewrite. Not built by anything. |
 | `requirements-analysis.txt` | **Parked.** Pinned versions of the analysis stack, retained for the statistics rewrite. Not installed by anything. |
 
@@ -131,7 +109,7 @@ docker-compose. The lab works **rootless** (tested with podman 5.8 + pasta).
 ## 5. Usage
 
 ```bash
-./run.sh   # single build + full benchmark (720 runs)
+./run.sh   # full benchmark: 720 runs
 ```
 
 ### What `run.sh` does automatically
@@ -140,14 +118,53 @@ docker-compose. The lab works **rootless** (tested with podman 5.8 + pasta).
 2. cleans up any containers/network left by a previous run (`tls_server`, `tls_client`,
    `bench_net`, `lab_bench_net`);
 3. generates the certificates if needed;
-4. builds the image **once** (`podman build`, if the image
-   `localhost/lab-tls-bench:latest` does not exist yet);
-5. brings up the stack (`podman-compose up -d`);
-6. waits for `tls_server` to answer on `172.28.0.2:4433`;
+4. builds the image **only if it is absent**, then brings up the stack with
+   `--no-build` (`podman-compose up -d`);
+5. waits for `tls_server` to answer on `172.28.0.2:4433`;
+6. writes `raw_data/run_meta.txt` — see below;
 7. runs the 720 measurements inside the client container, with a **live progress bar**;
-8. prints: `Resultats : .../lab/raw_data/benchmark_results.csv`.
+8. prints the paths of the CSV, the captures and the provenance file.
 
 The stack is torn down cleanly at the end (trap `cleanup`).
+
+> **Note**: because the image is only built when absent, editing the `Dockerfile` no
+> longer triggers an automatic rebuild. Run `podman rmi localhost/lab-tls-bench:latest`
+> (or `podman build -t localhost/lab-tls-bench:latest .`) after changing it.
+
+### Overrides
+
+The 0/20/50/100 ms matrix is fixed by the lab design and is **not** configurable.
+These variables are, and `run.sh` forwards them into the container:
+
+| Variable | Default | Effect |
+|---|---|---|
+| `DELAY` | unset | Egress delay in ms. Must be set together with `LOSS`. |
+| `LOSS` | unset | Egress loss in percent. Must be set together with `DELAY`. |
+| `RUNS_PER_CASE` | `30` | Repetitions per cell. |
+| `TLSGROUPS` | `X25519 X25519MLKEM768` | Algorithms to measure. |
+
+Setting `DELAY` and `LOSS` selects **one cell measured across both algorithms**, skipping
+the matrix walk entirely. The run prints a warning that the fixed matrix is being
+overridden, and the progress total reflects the single cell rather than 720 runs. Setting
+only one of the two is an error.
+
+```bash
+# One cell, both algorithms, 30 repetitions each
+DELAY=50 LOSS=2 ./run.sh
+
+# A single connection, for a quick sanity check
+DELAY=0 LOSS=0 RUNS_PER_CASE=1 TLSGROUPS=X25519 ./run.sh
+```
+
+`DELAY=0 LOSS=0` is the un-impaired baseline: no `netem` qdisc is applied at all.
+
+### Provenance
+
+`raw_data/run_meta.txt` is written on every run. `run.sh` records the host environment —
+timestamp, kernel, CPU model, `podman` version, image id, and the OpenSSL version read
+from inside the container — and the harness appends the resolved run plan: algorithms,
+repetitions, the exact cells, the total, and the CSV schema. The matrix logic lives in
+the harness, so it is recorded from there rather than recomputed on the host.
 
 ---
 
@@ -155,14 +172,13 @@ The stack is torn down cleanly at the end (trap `cleanup`).
 
 ```text
 timestamp,run_id,algorithm,egress_delay_ms,egress_loss_pct,status,client_exit,
-tcp_handshake_ms,tls_handshake_ms,tls_to_app_ms,app_response_ms,e2e_ms,
-client_maxrss_kb,client_cpu_user_ms,client_cpu_sys_ms
+tcp_handshake_ms,tls_handshake_ms,tls_to_app_ms,app_response_ms,e2e_ms
 ```
 
 | Column | Meaning |
 |---|---|
 | `timestamp` | epoch milliseconds (GNU date) at connection start |
-| `run_id` | repetition number (1..30) |
+| `run_id` | repetition number |
 | `algorithm` | forced TLS group (`X25519` or `X25519MLKEM768`) |
 | `egress_delay_ms` / `egress_loss_pct` | `netem` latency/loss applied |
 | `status` | `ok` if `openssl s_client` returned 0, otherwise `fail` |
@@ -172,19 +188,13 @@ client_maxrss_kb,client_cpu_user_ms,client_cpu_sys_ms
 | `tls_to_app_ms` | server Finished → first application request |
 | `app_response_ms` | request → application response |
 | `e2e_ms` | SYN → complete response |
-| `client_maxrss_kb` | Peak RSS (MaxRSS) of the `openssl s_client` process in KB, from GNU time (`%M`) via `getrusage(RUSAGE_CHILDREN)`. Reflects peak resident memory during the TLS negotiation (keygen + handshake). |
-| `client_cpu_user_ms` | Client user CPU time in ms, from GNU time (`%U * 1000`). Includes pure cryptographic work (X25519/ML-KEM keygen, sign, verify). |
-| `client_cpu_sys_ms` | Client system CPU time in ms, from GNU time (`%S * 1000`). Includes system calls (socket read/write, memory allocation). |
 
-### Why these metric formats
+If the capture came out empty the row is still written, with the five timing fields
+empty and `status` recording the failure.
 
-- **MaxRSS (KB)**: the standard Linux metric for peak resident memory. Unlike `VmSize`
-  (virtual memory, includes shared mappings), `VmRSS` reflects memory actually resident.
-  `VmHWM` gives the same result but is less reliably captured (requires continuous polling
-  during the process lifetime).
-- **CPU (ms)**: `getrusage` resolution is 1 ms on Linux, sufficient for TLS handshakes of
-  2–20 ms. User time isolates the cryptographic work from system time (network I/O).
-  Together they give a complete CPU profile of the handshake.
+The timing columns are a convenience index over the captures, derived by `tshark` from
+the pcap and the key log. The captures are the primary output; the CSV can be regenerated
+from them at any time.
 
 ---
 
@@ -197,21 +207,10 @@ client_maxrss_kb,client_cpu_user_ms,client_cpu_sys_ms
 - A connection may be `fail` (15 s timeout) under heavy loss; the row is still written,
   with empty timing fields if the pcap is absent.
 - The lab is built for constrained hardware; the first milliseconds of the TLS 1.3
-  handshake (ServerHello/ClientHello) dominate the timings.
-
-### Limits specific to the resource metrics
-
-- **Memory**: the peak RSS measured by GNU time includes the whole `openssl s_client`
-  process (libcrypto, libssl, libc, code pages). The delta (hybrid − classical) isolates
-  the hybrid scheme's incremental cost, because common components cancel in the
-  subtraction.
-- **CPU**: user and system times are measured at 1 ms granularity. For very short
-  handshakes (2–3 ms at delay=0) the resolution can be coarse.
-- **Server side**: server-side memory is not measured, because `openssl s_server` is a
-  long-lived process with no per-run separation. The client-side memory delta is the
-  signal relevant to comparing the two schemes.
-- **Inter-run variability**: memory metrics can vary with system state (cache,
-  fragmentation). The paired design (30 runs per condition) exists to control this.
+  handshake (ServerHello/ClientHello) dominate the timings. At `delay=0` a handshake runs
+  2–7 ms, which is close to scheduler noise on a single run.
+- `raw_data/` is not cleared between runs, so captures from earlier runs with different
+  parameters remain in place.
 
 ---
 
@@ -219,12 +218,13 @@ client_maxrss_kb,client_cpu_user_ms,client_cpu_sys_ms
 
 | Symptom | Cause / fix |
 |---|---|
-| `Groupe TLS indisponible` | OpenSSL < 3.5 in the image; rebuild with `podman build`. |
+| `Groupe TLS indisponible` | OpenSSL < 3.5 in the image; rebuild with `podman rmi localhost/lab-tls-bench:latest && podman build -t localhost/lab-tls-bench:latest .`. |
 | `RTNETLINK answers: Operation not permitted` | `CAP_NET_ADMIN` missing; declared in `podman-compose.yml` (`cap_add`). |
 | `dumpcap: Operation not permitted` | `CAP_RAW` missing; declared in `podman-compose.yml` (`cap_add`). |
 | `subnet 172.28.0.0/16 already used` | A local network already uses this subnet; remove it (`podman network ls`) and retry. |
 | Empty CSV / pcap with no packets | The capture was stopped too early; `run_benchmark.sh` waits 1 s after traffic before stopping it. |
-| `MaxRSS` empty / CPU at 0 | The `time` package is not installed. Check that `Dockerfile` includes `time` in `apk_add_retry`. |
+| `DELAY et LOSS doivent etre definis ensemble` | Only one of the two single-cell overrides was set. |
+| Timings empty on every row | `tshark` missing from the image; it is only added when the image is built. |
 
 ---
 
