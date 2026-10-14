@@ -102,6 +102,12 @@ execute_case() {
         "$ts" "$run" "$group" "$delay" "$loss" "$status" "$rc" \
         "$MEM_RSS" "$MEM_CPU_U" "$MEM_CPU_S" >> "$OUT"
     fi
+
+    # Per-run working files are dropped once the row is in the CSV. The client log is
+    # the only diagnostic available when a connection fails, so keep it in that case.
+    if [[ "$status" == ok ]]; then
+      rm -f "$err" "$memf"
+    fi
   done
   printf '\n' >&2
 }
