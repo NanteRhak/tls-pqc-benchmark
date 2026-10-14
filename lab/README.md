@@ -16,22 +16,24 @@ not wired to anything.
 
 ## 1. Expected result
 
-After a run, `raw_data/benchmark_results.csv` contains **721 lines** (1 header + 720
-measurements):
+After a **full run** (no overrides), `raw_data/benchmark_results.csv` contains
+**721 lines** (1 header + 720 measurements):
 
 - **2 algorithms**: `X25519`, `X25519MLKEM768`
 - **4 latencies**: 0, 20, 50, 100 ms
-- **6 loss scenarios**: 0% for 0/20 ms; 0, 1, 2, 5, 10% for 50/100 ms
+- **loss**: 0% only at 0 and 20 ms; 0, 1, 2, 5, 10 % at 50 and 100 ms
 - **30 repetitions** per combination
 
-That is: 2 × 12 combinations × 30 = **720 connections** measured individually.
+That gives **12 cells** per algorithm — 2 cells at loss 0%, plus 2 × 5 — so
+2 × 12 × 30 = **720 connections** measured individually.
 
 Each connection also writes, in `raw_data/`:
 
 - `trace_<algo>_d<delay>_l<loss>_r<run>.pcapng` — network capture (tcpdump)
 - `key_<algo>_d<delay>_l<loss>_r<run>.log` — TLS secrets (SSLKEYLOGFILE) needed to
   decrypt the pcap
-- `client_<algo>_d<delay>_l<loss>_r<run>.err` — client log (OpenSSL stderr)
+- `client_<algo>_d<delay>_l<loss>_r<run>.err` — stderr from **both** `tcpdump` and
+  `openssl s_client`; the first place to look when a run misbehaves
 
 All three are kept for every run, including successful ones, so that metrics can be
 re-extracted from a previous run without re-capturing. `run_meta.txt` records the
@@ -80,7 +82,7 @@ contain everything needed to measure memory or CPU later, if that analysis comes
 
 | File | Role |
 |---|---|
-| `Dockerfile` | Alpine Edge image (bash, OpenSSL 3.5, tshark, tcpdump, tc, python3, nc). |
+| `Dockerfile` | Alpine Edge image: bash, coreutils, iproute2 (for `tc`), OpenSSL 3.5, python3, tcpdump, procps, ca-certificates, netcat-openbsd, plus `tshark` installed in a separate layer. |
 | `podman-compose.yml` | Defines the network and the two containers (fixed IPs, capabilities, volumes). |
 | `run.sh` | Entry point: build the image if absent, start the stack, wait for the server, write the provenance file, run the harness. |
 | `certs/setup_certs.sh` | Generates a CA and a server certificate (RSA 2048, SAN `tls-server`) if absent. |
@@ -122,7 +124,8 @@ docker-compose. The lab works **rootless** (tested with podman 5.8 + pasta).
    `--no-build` (`podman-compose up -d`);
 5. waits for `tls_server` to answer on `172.28.0.2:4433`;
 6. writes `raw_data/run_meta.txt` — see below;
-7. runs the 720 measurements inside the client container, with a **live progress bar**;
+7. runs the measurements inside the client container — 720 by default, fewer if
+   `DELAY`/`LOSS`/`RUNS_PER_CASE`/`TLSGROUPS` are set — with a **live progress bar**;
 8. prints the paths of the CSV, the captures and the provenance file.
 
 The stack is torn down cleanly at the end (trap `cleanup`).
@@ -190,7 +193,8 @@ tcp_handshake_ms,tls_handshake_ms,tls_to_app_ms,app_response_ms,e2e_ms
 | `e2e_ms` | SYN → complete response |
 
 If the capture came out empty the row is still written, with the five timing fields
-empty and `status` recording the failure.
+empty. `status` then reflects the client exit code alone, so it can read `ok` on a run
+whose capture was lost — an empty timing field is the reliable failure signal.
 
 The timing columns are a convenience index over the captures, derived by `tshark` from
 the pcap and the key log. The captures are the primary output; the CSV can be regenerated
@@ -223,7 +227,10 @@ from them at any time.
 | `dumpcap: Operation not permitted` | `CAP_RAW` missing; declared in `podman-compose.yml` (`cap_add`). |
 | `subnet 172.28.0.0/16 already used` | A local network already uses this subnet; remove it (`podman network ls`) and retry. |
 | Empty CSV / pcap with no packets | The capture was stopped too early; `run_benchmark.sh` waits 1 s after traffic before stopping it. |
+| A row reads `status=ok` but its timings are empty | The capture was lost. Open the matching `client_<algo>_*.err` — it holds tcpdump's diagnostics as well as the OpenSSL log. |
 | `DELAY et LOSS doivent etre definis ensemble` | Only one of the two single-cell overrides was set. |
+| `DELAY et LOSS doivent etre des entiers (ms, %)` | Either value was non-numeric. Both must be plain non-negative integers. |
+| `Le serveur TLS n'est pas devenu disponible` | The server container did not answer on 172.28.0.2:4433 within 30 s. Check `podman-compose.yml` and any stale `tls_server` container. |
 | Timings empty on every row | `tshark` missing from the image; it is only added when the image is built. |
 
 ---
