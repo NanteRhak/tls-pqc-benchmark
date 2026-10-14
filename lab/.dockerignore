@@ -1,6 +1,5 @@
 raw_data/
 certs/
-analysis_out/
 **/__pycache__/
 *.pyc
 .git/

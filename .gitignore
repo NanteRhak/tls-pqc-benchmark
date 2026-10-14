@@ -1,6 +1,4 @@
-draft/
 lab/raw_data/
-lab/analysis_out/
 lab/certs/*.key
 lab/certs/*.crt
 lab/certs/*.srl
