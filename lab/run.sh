@@ -27,15 +27,21 @@ mkdir -p raw_data certs scripts
 chmod +x certs/setup_certs.sh scripts/run_benchmark.sh
 ./certs/setup_certs.sh
 
-# Construction unique de l'image (évite un double build via podman-compose).
-podman build -t localhost/lab-tls-bench:latest .
+# Construction unique : l'image n'est (re)construite que si elle est absente.
+IMAGE=localhost/lab-tls-bench:latest
+if podman image exists "$IMAGE"; then
+  echo "Image déjà présente, build ignoré : $IMAGE" >&2
+else
+  podman build -t "$IMAGE" .
+fi
 
 cleanup() {
   "${COMPOSE[@]}" down >/dev/null 2>&1 || true
 }
 trap cleanup EXIT INT TERM
 
-"${COMPOSE[@]}" up -d
+# --no-build : l'image a ete preparee ci-dessus, podman-compose ne doit pas la reconstruire.
+"${COMPOSE[@]}" up -d --no-build
 
 for attempt in $(seq 1 30); do
   if podman exec tls_client sh -c 'nc -z 172.28.0.2 4433' >/dev/null 2>&1; then
@@ -48,5 +54,28 @@ for attempt in $(seq 1 30); do
   fi
 done
 
-podman exec tls_client /scripts/run_benchmark.sh
-printf '%s\n' "Résultats : $ROOT/raw_data/benchmark_results.csv"
+META="$ROOT/raw_data/run_meta.txt"
+
+# podman exec does not inherit the host environment: forward the overrides explicitly.
+EXEC_ENV=()
+for var in DELAY LOSS RUNS_PER_CASE TLSGROUPS; do
+  if [[ -n "${!var:-}" ]]; then
+    EXEC_ENV+=(-e "$var=${!var}")
+  fi
+done
+
+{
+  echo "benchmark run provenance"
+  echo "generated:  $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "host kernel: $(uname -srmo)"
+  echo "cpu model:   $(awk -F': ' '/model name/ {print $2; exit}' /proc/cpuinfo 2>/dev/null || echo unknown)"
+  echo "podman:      $(podman --version)"
+  echo "image:       $(podman image inspect "$IMAGE" --format '{{.Id}}')"
+  echo "openssl:     $(podman exec tls_client openssl version)"
+} > "$META"
+
+podman exec "${EXEC_ENV[@]}" tls_client /scripts/run_benchmark.sh
+
+printf '%s\n' "Resultats : $ROOT/raw_data/benchmark_results.csv"
+printf '%s\n' "Captures  : $ROOT/raw_data/"
+printf '%s\n' "Provenance: $META"

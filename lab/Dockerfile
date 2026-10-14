@@ -18,7 +18,6 @@ RUN apk_add_retry() { \
       python3 \
       tcpdump \
       procps \
-      time \
       ca-certificates \
       netcat-openbsd
 
