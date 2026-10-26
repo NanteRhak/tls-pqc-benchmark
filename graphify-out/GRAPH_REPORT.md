@@ -1,17 +1,17 @@
 # Graph Report - minimal  (2026-10-26)
 
 ## Corpus Check
-- 29 files · ~28,728 words
+- 29 files · ~28,643 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 5, .analysis 1)
 
 ## Summary
-- 160 nodes · 181 edges · 21 communities (10 shown, 11 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 10 edges (avg confidence: 0.91)
+- 159 nodes · 173 edges · 21 communities (10 shown, 11 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 7 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `83e88df6`
+- Built from commit: `f6760e57`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -41,23 +41,23 @@
 3. ``scripts/run_benchmark.sh` — reference` - 9 edges
 4. `graphify` - 9 edges
 5. `build_paired_tests()` - 8 edges
-6. `run()` - 8 edges
-7. `Lab harness scripts — documentation` - 6 edges
-8. `Artifacts and CSV — the data contract` - 6 edges
-9. `load_csv()` - 5 edges
-10. `paired_cohens_d()` - 5 edges
+6. `Lab harness scripts — documentation` - 6 edges
+7. `Artifacts and CSV — the data contract` - 6 edges
+8. `load_csv()` - 5 edges
+9. `paired_cohens_d()` - 5 edges
+10. `conditions()` - 5 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `1.1 Naming scheme` --references--> `run()`  [INFERRED]
-  lab/docs/scripts/artifacts-and-csv.md → lab/scripts/analysis/stats.py
-- `3. Interleave or randomise the run order` --references--> `run()`  [INFERRED]
-  lab/docs/scripts/customization.md → lab/scripts/analysis/stats.py
-- `1. Interface` --references--> `run()`  [INFERRED]
-  lab/docs/scripts/extract-metrics.md → lab/scripts/analysis/stats.py
 - `3.1 Who is the client?` --references--> `truthy()`  [INFERRED]
   lab/docs/scripts/extract-metrics.md → lab/scripts/extract_metrics.py
 - `2. The `tshark` invocation` --references--> `time_of()`  [INFERRED]
   lab/docs/scripts/extract-metrics.md → lab/scripts/extract_metrics.py
+- `4. Event detection and metrics` --references--> `time_of()`  [INFERRED]
+  lab/docs/scripts/extract-metrics.md → lab/scripts/extract_metrics.py
+- `6. Worked walkthrough: `X25519`, 20 ms, 1 % loss, run 1` --references--> `ms()`  [INFERRED]
+  lab/docs/scripts/extract-metrics.md → lab/scripts/extract_metrics.py
+- `graphify add and watch` --semantically_similar_to--> `graphify update`  [INFERRED] [semantically similar]
+  .claude/skills/graphify/references/add-watch.md → .claude/skills/graphify/references/update.md
 
 ## Import Cycles
 - None detected.
@@ -70,7 +70,7 @@
 
 ### Community 1 - "stats.py"
 Cohesion: 0.12
-Nodes (26): argparse, check(), main(), Point d'entrée de l'analyse statistique du benchmark TLS 1.3., conditions(), load_csv(), paired_cohens_d(), DataFrame (+18 more)
+Nodes (25): argparse, check(), main(), Command-line entry point for the TLS 1.3 statistical analysis., conditions(), load_csv(), paired_cohens_d(), DataFrame (+17 more)
 
 ### Community 3 - "bench_net (172.28.0.0/16)"
 Cohesion: 0.67
@@ -81,7 +81,7 @@ Cohesion: 0.09
 Nodes (23): csv, 10. Extending this script, 1. Interface, 2.1 Errors are swallowed on purpose, 2. The `tshark` invocation, 3.1 Who is the client?, 3. Row parsing (`:31-39`), 4.1 Three predicate subtleties that are load-bearing (+15 more)
 
 ### Community 6 - "run_benchmark.sh"
-Cohesion: 0.60
+Cohesion: 0.53
 Nodes (5): apply_qdisc(), CELLS, clear_qdisc(), execute_case(), run_benchmark.sh script
 
 ### Community 7 - "graphify"
@@ -109,23 +109,23 @@ Cohesion: 0.22
 Nodes (7): 1. The two scripts, 2.1 Where the impairment sits, 2. Data flow, 3. Runtime contract, 4. Knobs at a glance, 5. Conventions used in these documents, Lab harness scripts — documentation
 
 ## Knowledge Gaps
-- **59 isolated node(s):** `$schema`, `plugin`, `run_analysis.sh script`, `CELLS`, `1. The two scripts` (+54 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 94 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **62 isolated node(s):** `$schema`, `plugin`, `run_analysis.sh script`, `CELLS`, `1. The two scripts` (+57 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 99 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does ``scripts/extract_metrics.py` — reference` connect ``scripts/extract_metrics.py` — reference` to `scripts/README.md`?**
-  _High betweenness centrality (0.216) - this node is a cross-community bridge._
-- **Why does `run()` connect `stats.py` to `Artifacts and CSV — the data contract`, ``scripts/extract_metrics.py` — reference`, `Customising the lab harness`?**
-  _High betweenness centrality (0.215) - this node is a cross-community bridge._
+  _High betweenness centrality (0.136) - this node is a cross-community bridge._
 - **Why does `Customising the lab harness` connect `Customising the lab harness` to `scripts/README.md`?**
-  _High betweenness centrality (0.200) - this node is a cross-community bridge._
+  _High betweenness centrality (0.127) - this node is a cross-community bridge._
+- **Why does ``scripts/run_benchmark.sh` — reference` connect ``scripts/run_benchmark.sh` — reference` to `scripts/README.md`?**
+  _High betweenness centrality (0.083) - this node is a cross-community bridge._
 - **What connects `$schema`, `plugin`, `run_analysis.sh script` to the rest of the system?**
-  _59 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _62 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `stats.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.11822660098522167 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1164021164021164 - nodes in this community are weakly interconnected._
 - **Should ``scripts/extract_metrics.py` — reference` be split into smaller, more focused modules?**
   _Cohesion score 0.09 - nodes in this community are weakly interconnected._
 - **Should `Customising the lab harness` be split into smaller, more focused modules?**

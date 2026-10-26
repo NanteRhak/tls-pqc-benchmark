@@ -1,4 +1,4 @@
-"""Point d'entrée de l'analyse statistique du benchmark TLS 1.3."""
+"""Command-line entry point for the TLS 1.3 statistical analysis."""
 from __future__ import annotations
 
 import argparse
@@ -6,7 +6,7 @@ import platform
 from pathlib import Path
 
 import stats as stats_mod
-from common import load_csv
+from common import OUTPUT_FILE, load_csv
 
 
 def check() -> None:
@@ -24,7 +24,7 @@ def check() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Analyse statistique du benchmark TLS 1.3"
+        description="TLS 1.3 benchmark statistical analysis"
     )
     parser.add_argument("--data", default="/data/benchmark_results.csv")
     parser.add_argument("--out", default="/out")
@@ -32,9 +32,9 @@ def main() -> int:
         "--subset",
         type=int,
         default=0,
-        help="1 = ne traiter que la cellule 0/0 (développement rapide)",
+        help="1 = only process the 0/0 cell (fast development)",
     )
-    parser.add_argument("--check", action="store_true", help="affiche les versions et sort")
+    parser.add_argument("--check", action="store_true", help="print versions and exit")
     args = parser.parse_args()
 
     if args.check:
@@ -43,7 +43,7 @@ def main() -> int:
 
     data = Path(args.data)
     if not data.is_file():
-        print(f"[analyse] fichier introuvable : {data}")
+        print(f"[analyze] file not found: {data}")
         return 1
 
     out = Path(args.out)
@@ -54,10 +54,10 @@ def main() -> int:
         df = df[
             (df["egress_delay_ms"] == 0) & (df["egress_loss_pct"] == 0)
         ]
-        print(f"[analyse] mode sous-ensemble (n = {len(df)})")
+        print(f"[analyze] subset mode (n = {len(df)})")
 
-    stats_mod.run(df, out)
-    print(f"[analyse] {out / 'tests_statistiques.csv'} ecrit")
+    count = stats_mod.build_paired_tests(df, out)
+    print(f"[analyze] wrote {count} rows to {out / OUTPUT_FILE}")
     return 0
 
 

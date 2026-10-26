@@ -87,7 +87,7 @@ contain everything needed to measure memory or CPU later, if that analysis comes
 | `certs/setup_certs.sh` | Generates a CA and a server certificate (RSA 2048, SAN `tls-server`) if absent. |
 | `scripts/run_benchmark.sh` | Measurement loop: netem → capture → `openssl s_client` → metric extraction. |
 | `scripts/extract_metrics.py` | Reads the pcap (with the TLS key log) and emits one CSV row (12 columns). |
-| `run_analysis.sh` | Entry point for the statistical analysis: runs the analysis image on `raw_data/benchmark_results.csv` and writes `analysis_out/tests_statistiques.csv`. |
+| `run_analysis.sh` | Entry point for the statistical analysis: runs the analysis image on `raw_data/benchmark_results.csv` and writes `analysis_out/tests_statistics.csv`. |
 | `scripts/analysis/` | Paired Student t-tests, global Benjamini-Hochberg FDR and paired Cohen's d, containerised with the image below. |
 | `docs/scripts/` | Reference documentation for the two measurement scripts, the artifacts they produce, and a customization guide. Start at [`docs/scripts/README.md`](docs/scripts/README.md). |
 | `Dockerfile.analysis` | Python 3.12-slim analysis image with the dependencies from `requirements-analysis.txt`. |
@@ -224,7 +224,7 @@ pairs are required. The delta is always `X25519MLKEM768 − X25519`.
 ./run_analysis.sh --check  # prints the Python analysis stack versions
 ```
 
-The result is `analysis_out/tests_statistiques.csv`, one row per cell × metric, with
+The result is `analysis_out/tests_statistics.csv`, one row per cell × metric, with
 the raw p-value, the FDR-adjusted p-value, the significance flag and Cohen's d.
 
 The analysis image is built explicitly if needed; it is not rebuilt automatically:
@@ -255,15 +255,15 @@ The analysis image is built explicitly if needed; it is not rebuilt automaticall
 
 | Symptom | Cause / fix |
 |---|---|
-| `Groupe TLS indisponible` | OpenSSL < 3.5 in the image; rebuild with `podman rmi localhost/lab-tls-bench:latest && podman build -t localhost/lab-tls-bench:latest .`. |
+| `TLS group unavailable` | OpenSSL < 3.5 in the image; rebuild with `podman rmi localhost/lab-tls-bench:latest && podman build -t localhost/lab-tls-bench:latest .`. |
 | `RTNETLINK answers: Operation not permitted` | `CAP_NET_ADMIN` missing; declared in `podman-compose.yml` (`cap_add`). |
 | `dumpcap: Operation not permitted` | `CAP_RAW` missing; declared in `podman-compose.yml` (`cap_add`). |
 | `subnet 172.28.0.0/16 already used` | A local network already uses this subnet; remove it (`podman network ls`) and retry. |
 | Empty CSV / pcap with no packets | The capture was stopped too early; `run_benchmark.sh` waits 1 s after traffic before stopping it. |
 | A row reads `status=ok` but its timings are empty | The capture was lost. Open the matching `client_<algo>_*.err` — it holds tcpdump's diagnostics as well as the OpenSSL log. |
-| `DELAY et LOSS doivent etre definis ensemble` | Only one of the two single-cell overrides was set. |
-| `DELAY et LOSS doivent etre des entiers (ms, %)` | Either value was non-numeric. Both must be plain non-negative integers. |
-| `Le serveur TLS n'est pas devenu disponible` | The server container did not answer on 172.28.0.2:4433 within 30 s. Check `podman-compose.yml` and any stale `tls_server` container. |
+| `DELAY and LOSS must be set together` | Only one of the two single-cell overrides was set. |
+| `DELAY and LOSS must be integers (ms, %)` | Either value was non-numeric. Both must be plain non-negative integers. |
+| `TLS server did not become available` | The server container did not answer on 172.28.0.2:4433 within 30 s. Check `podman-compose.yml` and any stale `tls_server` container. |
 | Timings empty on every row | `tshark` missing from the image; it is only added when the image is built. |
 
 ---

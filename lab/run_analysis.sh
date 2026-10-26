@@ -4,7 +4,7 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
-command -v podman >/dev/null || { echo "podman est requis" >&2; exit 1; }
+command -v podman >/dev/null || { echo "podman is required" >&2; exit 1; }
 
 IMG=localhost/lab-analysis:latest
 DATA_DIR="$ROOT/raw_data"
@@ -17,12 +17,12 @@ if [[ "${1:-}" == "--build" ]]; then
 fi
 
 if ! podman image exists "$IMG" 2>/dev/null; then
-  echo "image $IMG absente; construire avec $0 --build" >&2
+  echo "image $IMG is missing; build it with $0 --build" >&2
   exit 1
 fi
 
 if [[ "${1:-}" == "--check" ]]; then
-  podman run --rm -v "$CODE_DIR:/analysis:ro,z" "$IMG" /analysis/analyse.py --check
+  podman run --rm -v "$CODE_DIR:/analysis:ro,z" "$IMG" /analysis/analyze.py --check
   exit 0
 fi
 
@@ -32,6 +32,6 @@ podman run --rm \
   -v "$DATA_DIR:/data:ro,z" \
   -v "$CODE_DIR:/analysis:ro,z" \
   -v "$OUT_DIR:/out:z" \
-  "$IMG" /analysis/analyse.py --data /data/benchmark_results.csv --out /out "$@"
+  "$IMG" /analysis/analyze.py --data /data/benchmark_results.csv --out /out "$@"
 
-printf '%s\n' "Analyse terminée : $OUT_DIR/tests_statistiques.csv"
+printf '%s\n' "Analysis complete: $OUT_DIR/tests_statistics.csv"

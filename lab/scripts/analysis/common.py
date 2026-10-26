@@ -1,4 +1,4 @@
-"""Chargement et statistiques descriptives du benchmark TLS 1.3."""
+"""TLS 1.3 benchmark CSV loading and shared statistics helpers."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -6,9 +6,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ALGOS = ["X25519", "X25519MLKEM768"]
+BASELINE = "X25519"
+HYBRID = "X25519MLKEM768"
 PHASES = ["tcp_handshake_ms", "tls_handshake_ms", "tls_to_app_ms", "app_response_ms"]
 METRICS = PHASES + ["e2e_ms"]
+OUTPUT_FILE = "tests_statistics.csv"
 
 
 def load_csv(path: str | Path) -> pd.DataFrame:
@@ -24,29 +26,33 @@ def load_csv(path: str | Path) -> pd.DataFrame:
             "client_exit": "int64",
         },
     )
-    for c in METRICS:
-        df[c] = pd.to_numeric(df[c], errors="coerce")
+    for column in METRICS:
+        df[column] = pd.to_numeric(df[column], errors="coerce")
     df["algorithm"] = df["algorithm"].astype(str)
     df["status"] = df["status"].astype(str)
     return df
 
 
-def valid(df: pd.DataFrame) -> pd.DataFrame:
+def successful(df: pd.DataFrame) -> pd.DataFrame:
     return df[df["status"] == "ok"].copy()
 
 
-def paired_cohens_d(a: np.ndarray, b: np.ndarray) -> float:
-    """d de Cohen pour données appariées : mean(diff) / std(diff)."""
-    d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
-    if d.size == 0:
+def paired_cohens_d(hybrid: np.ndarray, baseline: np.ndarray) -> float:
+    """Return paired Cohen's d: mean(difference) / std(difference)."""
+    difference = np.asarray(hybrid, dtype=float) - np.asarray(baseline, dtype=float)
+    if difference.size == 0:
         return np.nan
-    std = np.std(d, ddof=1) if d.size > 1 else 0.0
+    std = np.std(difference, ddof=1) if difference.size > 1 else 0.0
     if std == 0:
         return 0.0
-    return float(np.mean(d) / std)
+    return float(np.mean(difference) / std)
 
 
 def conditions(df: pd.DataFrame) -> pd.DataFrame:
-    """Liste des (delay, loss) effectivement présentes dans les données."""
-    cols = df[["egress_delay_ms", "egress_loss_pct"]].drop_duplicates()
-    return cols.sort_values(["egress_delay_ms", "egress_loss_pct"]).reset_index(drop=True)
+    """Return the distinct (delay, loss) cells present in the data."""
+    return (
+        df[["egress_delay_ms", "egress_loss_pct"]]
+        .drop_duplicates()
+        .sort_values(["egress_delay_ms", "egress_loss_pct"])
+        .reset_index(drop=True)
+    )

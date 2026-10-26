@@ -34,7 +34,7 @@
   },
   "nodes": [
     {
-      "id": "lab_scripts_analysis_analyse_check",
+      "id": "lab_scripts_analysis_analyze_check",
       "label": "check()",
       "_callable": true,
       "_origin": "ast",
@@ -42,11 +42,11 @@
       "community_name": "stats.py",
       "file_type": "code",
       "norm_label": "check()",
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L12"
     },
     {
-      "id": "lab_scripts_analysis_analyse_main",
+      "id": "lab_scripts_analysis_analyze_main",
       "label": "main()",
       "_callable": true,
       "_origin": "ast",
@@ -54,7 +54,7 @@
       "community_name": "stats.py",
       "file_type": "code",
       "norm_label": "main()",
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L25"
     },
     {
@@ -67,7 +67,7 @@
       "file_type": "code",
       "norm_label": "conditions()",
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L49"
+      "source_location": "L51"
     },
     {
       "id": "lab_scripts_analysis_common_load_csv",
@@ -79,7 +79,7 @@
       "file_type": "code",
       "norm_label": "load_csv()",
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L14"
+      "source_location": "L16"
     },
     {
       "id": "lab_scripts_analysis_common_paired_cohens_d",
@@ -91,19 +91,19 @@
       "file_type": "code",
       "norm_label": "paired_cohens_d()",
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L38"
+      "source_location": "L40"
     },
     {
-      "id": "lab_scripts_analysis_common_valid",
-      "label": "valid()",
+      "id": "lab_scripts_analysis_common_successful",
+      "label": "successful()",
       "_callable": true,
       "_origin": "ast",
       "community": 1,
       "community_name": "stats.py",
       "file_type": "code",
-      "norm_label": "valid()",
+      "norm_label": "successful()",
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L34"
+      "source_location": "L36"
     },
     {
       "id": "lab_scripts_analysis_stats_build_paired_tests",
@@ -115,19 +115,7 @@
       "file_type": "code",
       "norm_label": "build_paired_tests()",
       "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L25"
-    },
-    {
-      "id": "lab_scripts_analysis_stats_run",
-      "label": "run()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "stats.py",
-      "file_type": "code",
-      "norm_label": "run()",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L101"
+      "source_location": "L33"
     },
     {
       "id": "lab_scripts_extract_metrics_f",
@@ -190,14 +178,14 @@
       "source_location": "L12"
     },
     {
-      "id": "lab_scripts_analysis_analyse",
-      "label": "analyse.py",
+      "id": "lab_scripts_analysis_analyze",
+      "label": "analyze.py",
       "_origin": "ast",
       "community": 1,
       "community_name": "stats.py",
       "file_type": "code",
-      "norm_label": "analyse.py",
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "norm_label": "analyze.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L1"
     },
     {
@@ -278,70 +266,70 @@
       "source_location": ""
     },
     {
-      "id": "lab_scripts_analysis_analyse_rationale_1",
-      "label": "Point d'entr\u00e9e de l'analyse statistique du benchmark TLS 1.3.",
+      "id": "lab_scripts_analysis_analyze_rationale_1",
+      "label": "Command-line entry point for the TLS 1.3 statistical analysis.",
       "_origin": "ast",
       "community": 1,
       "community_name": "stats.py",
       "file_type": "rationale",
-      "norm_label": "point d'entree de l'analyse statistique du benchmark tls 1.3.",
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "norm_label": "command-line entry point for the tls 1.3 statistical analysis.",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L1"
     },
     {
       "id": "lab_scripts_analysis_common_rationale_1",
-      "label": "Chargement et statistiques descriptives du benchmark TLS 1.3.",
+      "label": "TLS 1.3 benchmark CSV loading and shared statistics helpers.",
       "_origin": "ast",
       "community": 1,
       "community_name": "stats.py",
       "file_type": "rationale",
-      "norm_label": "chargement et statistiques descriptives du benchmark tls 1.3.",
+      "norm_label": "tls 1.3 benchmark csv loading and shared statistics helpers.",
       "source_file": "lab/scripts/analysis/common.py",
       "source_location": "L1"
     },
     {
-      "id": "lab_scripts_analysis_common_rationale_39",
-      "label": "d de Cohen pour donn\u00e9es appari\u00e9es : mean(diff) / std(diff).",
+      "id": "lab_scripts_analysis_common_rationale_41",
+      "label": "Return paired Cohen's d: mean(difference) / std(difference).",
       "_origin": "ast",
       "community": 1,
       "community_name": "stats.py",
       "file_type": "rationale",
-      "norm_label": "d de cohen pour donnees appariees : mean(diff) / std(diff).",
+      "norm_label": "return paired cohen's d: mean(difference) / std(difference).",
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L39"
+      "source_location": "L41"
     },
     {
-      "id": "lab_scripts_analysis_common_rationale_50",
-      "label": "Liste des (delay, loss) effectivement pr\u00e9sentes dans les donn\u00e9es.",
+      "id": "lab_scripts_analysis_common_rationale_52",
+      "label": "Return the distinct (delay, loss) cells present in the data.",
       "_origin": "ast",
       "community": 1,
       "community_name": "stats.py",
       "file_type": "rationale",
-      "norm_label": "liste des (delay, loss) effectivement presentes dans les donnees.",
+      "norm_label": "return the distinct (delay, loss) cells present in the data.",
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L50"
+      "source_location": "L52"
     },
     {
       "id": "lab_scripts_analysis_stats_rationale_1",
-      "label": "Tests statistiques appari\u00e9s du benchmark TLS 1.3.",
+      "label": "Paired statistical tests for the TLS 1.3 benchmark.",
       "_origin": "ast",
       "community": 1,
       "community_name": "stats.py",
       "file_type": "rationale",
-      "norm_label": "tests statistiques apparies du benchmark tls 1.3.",
+      "norm_label": "paired statistical tests for the tls 1.3 benchmark.",
       "source_file": "lab/scripts/analysis/stats.py",
       "source_location": "L1"
     },
     {
-      "id": "lab_scripts_analysis_stats_rationale_26",
-      "label": "Tests appari\u00e9s hybrides - classiques sur toutes les phases et e2e_ms.",
+      "id": "lab_scripts_analysis_stats_rationale_34",
+      "label": "Run paired hybrid-vs-classical tests for every cell and metric.",
       "_origin": "ast",
       "community": 1,
       "community_name": "stats.py",
       "file_type": "rationale",
-      "norm_label": "tests apparies hybrides - classiques sur toutes les phases et e2e_ms.",
+      "norm_label": "run paired hybrid-vs-classical tests for every cell and metric.",
       "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L26"
+      "source_location": "L34"
     },
     {
       "id": "opencode_opencode",
@@ -992,7 +980,7 @@
       "node_kind": "heading",
       "norm_label": "8. failure modes",
       "source_file": "lab/docs/scripts/run-benchmark.md",
-      "source_location": "L342"
+      "source_location": "L341"
     },
     {
       "id": "lab_docs_scripts_run_benchmark_scripts_run_benchmark_sh_reference",
@@ -1501,7 +1489,7 @@
       },
       "norm_label": "cleanup()",
       "source_file": "lab/run.sh",
-      "source_location": "L38"
+      "source_location": "L34"
     },
     {
       "id": "lab_run_sh__entry",
@@ -2013,51 +2001,51 @@
   ],
   "links": [
     {
-      "source": "lab_scripts_analysis_analyse_main",
-      "target": "lab_scripts_analysis_analyse_check",
+      "source": "lab_scripts_analysis_analyze_main",
+      "target": "lab_scripts_analysis_analyze_check",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L41",
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_analyse_main",
+      "source": "lab_scripts_analysis_analyze_main",
       "target": "lab_scripts_analysis_common_load_csv",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L52",
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_analyse_main",
-      "target": "lab_scripts_analysis_stats_run",
+      "source": "lab_scripts_analysis_analyze_main",
+      "target": "lab_scripts_analysis_stats_build_paired_tests",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L59",
       "weight": 1.0
     },
     {
       "source": "lab_scripts_analysis_stats_build_paired_tests",
-      "target": "lab_scripts_analysis_common_valid",
+      "target": "lab_scripts_analysis_common_successful",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L28",
+      "source_location": "L36",
       "weight": 1.0
     },
     {
@@ -2069,7 +2057,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L30",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -2081,19 +2069,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L84",
-      "weight": 1.0
-    },
-    {
-      "source": "lab_scripts_analysis_stats_run",
-      "target": "lab_scripts_analysis_stats_build_paired_tests",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L102",
+      "source_location": "L92",
       "weight": 1.0
     },
     {
@@ -2129,66 +2105,54 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lab/scripts/run_benchmark.sh",
-      "source_location": "L136",
+      "source_location": "L134",
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_run_benchmark_sh__entry",
-      "target": "lab_scripts_run_benchmark_clear_qdisc",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "lab/scripts/run_benchmark.sh",
-      "source_location": "L141",
-      "weight": 1.0
-    },
-    {
-      "source": "lab_scripts_analysis_analyse",
+      "source": "lab_scripts_analysis_analyze",
       "target": "argparse",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L4",
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_analyse",
+      "source": "lab_scripts_analysis_analyze",
       "target": "platform",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L5",
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_analyse",
+      "source": "lab_scripts_analysis_analyze",
       "target": "lab_scripts_analysis_stats",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L8",
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_analyse",
+      "source": "lab_scripts_analysis_analyze",
       "target": "lab_scripts_analysis_common_load_csv",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L9",
       "weight": 1.0
     },
@@ -2242,7 +2206,7 @@
     },
     {
       "source": "lab_scripts_analysis_stats",
-      "target": "lab_scripts_analysis_common_valid",
+      "target": "lab_scripts_analysis_common_successful",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -2325,26 +2289,26 @@
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_analyse",
+      "source": "lab_scripts_analysis_analyze",
       "target": "pathlib",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L6",
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_analyse",
+      "source": "lab_scripts_analysis_analyze",
       "target": "lab_scripts_analysis_common",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L9",
       "weight": 1.0
     },
@@ -2441,7 +2405,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L14",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -2453,7 +2417,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L38",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -2465,7 +2429,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L25",
+      "source_location": "L33",
       "weight": 1.0
     },
     {
@@ -2477,31 +2441,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L25",
-      "weight": 1.0
-    },
-    {
-      "source": "lab_scripts_analysis_stats_run",
-      "target": "lab_scripts_analysis_stats_py_dataframe",
-      "relation": "references",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "parameter_type",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L101",
-      "weight": 1.0
-    },
-    {
-      "source": "lab_scripts_analysis_stats_run",
-      "target": "lab_scripts_analysis_stats_py_path",
-      "relation": "references",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "parameter_type",
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L101",
+      "source_location": "L33",
       "weight": 1.0
     },
     {
@@ -2513,7 +2453,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L49",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -2525,11 +2465,11 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L14",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_common_valid",
+      "source": "lab_scripts_analysis_common_successful",
       "target": "lab_scripts_analysis_common_py_dataframe",
       "relation": "references",
       "_origin": "ast",
@@ -2537,7 +2477,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L34",
+      "source_location": "L36",
       "weight": 1.0
     },
     {
@@ -2549,7 +2489,7 @@
       "confidence_score": 1.0,
       "context": "script_invocation",
       "source_file": "lab/run.sh",
-      "source_location": "L28",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -3352,7 +3292,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lab/docs/scripts/run-benchmark.md",
-      "source_location": "L342",
+      "source_location": "L341",
       "weight": 1.0
     },
     {
@@ -3389,24 +3329,24 @@
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_analyse",
-      "target": "lab_scripts_analysis_analyse_check",
+      "source": "lab_scripts_analysis_analyze",
+      "target": "lab_scripts_analysis_analyze_check",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L12",
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_analyse",
-      "target": "lab_scripts_analysis_analyse_main",
+      "source": "lab_scripts_analysis_analyze",
+      "target": "lab_scripts_analysis_analyze_main",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L25",
       "weight": 1.0
     },
@@ -3418,18 +3358,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L14",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
       "source": "lab_scripts_analysis_common",
-      "target": "lab_scripts_analysis_common_valid",
+      "target": "lab_scripts_analysis_common_successful",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L34",
+      "source_location": "L36",
       "weight": 1.0
     },
     {
@@ -3440,7 +3380,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L38",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -3451,18 +3391,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L49",
-      "weight": 1.0
-    },
-    {
-      "source": "lab_scripts_analysis_stats",
-      "target": "lab_scripts_analysis_stats_run",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L101",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -3473,7 +3402,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L25",
+      "source_location": "L33",
       "weight": 1.0
     },
     {
@@ -3572,7 +3501,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lab/run.sh",
-      "source_location": "L38",
+      "source_location": "L34",
       "weight": 1.0
     },
     {
@@ -3620,13 +3549,13 @@
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_analyse_rationale_1",
-      "target": "lab_scripts_analysis_analyse",
+      "source": "lab_scripts_analysis_analyze_rationale_1",
+      "target": "lab_scripts_analysis_analyze",
       "relation": "rationale_for",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": "lab/scripts/analysis/analyse.py",
+      "source_file": "lab/scripts/analysis/analyze.py",
       "source_location": "L1",
       "weight": 1.0
     },
@@ -3642,25 +3571,25 @@
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_common_rationale_39",
+      "source": "lab_scripts_analysis_common_rationale_41",
       "target": "lab_scripts_analysis_common_paired_cohens_d",
       "relation": "rationale_for",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L39",
+      "source_location": "L41",
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_common_rationale_50",
+      "source": "lab_scripts_analysis_common_rationale_52",
       "target": "lab_scripts_analysis_common_conditions",
       "relation": "rationale_for",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lab/scripts/analysis/common.py",
-      "source_location": "L50",
+      "source_location": "L52",
       "weight": 1.0
     },
     {
@@ -3675,14 +3604,14 @@
       "weight": 1.0
     },
     {
-      "source": "lab_scripts_analysis_stats_rationale_26",
+      "source": "lab_scripts_analysis_stats_rationale_34",
       "target": "lab_scripts_analysis_stats_build_paired_tests",
       "relation": "rationale_for",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lab/scripts/analysis/stats.py",
-      "source_location": "L26",
+      "source_location": "L34",
       "weight": 1.0
     },
     {
@@ -3816,42 +3745,6 @@
       "context": "ms()",
       "source_file": "lab/docs/scripts/extract-metrics.md",
       "source_location": "L277",
-      "weight": 1.0
-    },
-    {
-      "source": "lab_docs_scripts_artifacts_and_csv_1_1_naming_scheme",
-      "target": "lab_scripts_analysis_stats_run",
-      "relation": "references",
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.95,
-      "context": "run",
-      "source_file": "lab/docs/scripts/artifacts-and-csv.md",
-      "source_location": "L37",
-      "weight": 1.0
-    },
-    {
-      "source": "lab_docs_scripts_customization_3_interleave_or_randomise_the_run_order",
-      "target": "lab_scripts_analysis_stats_run",
-      "relation": "references",
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.95,
-      "context": "run",
-      "source_file": "lab/docs/scripts/customization.md",
-      "source_location": "L135",
-      "weight": 1.0
-    },
-    {
-      "source": "lab_docs_scripts_extract_metrics_1_interface",
-      "target": "lab_scripts_analysis_stats_run",
-      "relation": "references",
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.95,
-      "context": "run",
-      "source_file": "lab/docs/scripts/extract-metrics.md",
-      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -4085,5 +3978,5 @@
       "source_file": ".claude/skills/graphify/SKILL.md"
     }
   ],
-  "built_at_commit": "83e88df64b644a2497ac2fe8de03197d7ef4657a"
+  "built_at_commit": "f6760e57f9ce1a7170175ebf99e0a815b4a10cc5"
 }

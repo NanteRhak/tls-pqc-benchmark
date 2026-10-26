@@ -9,7 +9,7 @@ WORKDIR /analysis
 COPY requirements-analysis.txt /analysis/requirements-analysis.txt
 RUN pip install --upgrade pip && pip install -r /analysis/requirements-analysis.txt
 
-# Exécution rootless par nature (Podman rootless : root du conteneur == uid hôte),
-# donc pas d'utilisateur non-root pour préserver l'accès en écriture aux volumes hôte.
+# Rootless by nature (Podman rootless: container root == host uid), so no non-root
+# user is added; this preserves write access to host volumes.
 ENTRYPOINT ["python"]
-CMD ["--check"]
+CMD ["--version"]

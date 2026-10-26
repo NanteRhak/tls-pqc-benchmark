@@ -1,4 +1,4 @@
-"""Tests statistiques appariés du benchmark TLS 1.3."""
+"""Paired statistical tests for the TLS 1.3 benchmark."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,7 +8,15 @@ import pandas as pd
 from scipy import stats as sst
 from statsmodels.stats.multitest import multipletests
 
-from common import METRICS, conditions, paired_cohens_d, valid
+from common import (
+    BASELINE,
+    HYBRID,
+    METRICS,
+    OUTPUT_FILE,
+    conditions,
+    paired_cohens_d,
+    successful,
+)
 
 OUTPUT_COLUMNS = [
     "test", "algorithm_a", "algorithm_b",
@@ -22,32 +30,32 @@ OUTPUT_COLUMNS = [
 ]
 
 
-def build_paired_tests(df: pd.DataFrame, out: Path) -> None:
-    """Tests appariés hybrides - classiques sur toutes les phases et e2e_ms."""
+def build_paired_tests(df: pd.DataFrame, out: Path) -> int:
+    """Run paired hybrid-vs-classical tests for every cell and metric."""
     rows = []
-    v = valid(df)
+    data = successful(df)
 
     for _, (delay, loss) in conditions(df).iterrows():
-        cell = v[
-            (v["egress_delay_ms"] == delay)
-            & (v["egress_loss_pct"] == loss)
+        cell = data[
+            (data["egress_delay_ms"] == delay)
+            & (data["egress_loss_pct"] == loss)
         ]
         for metric in METRICS:
             pivot = cell.pivot_table(
                 index="run_id", columns="algorithm", values=metric, aggfunc="first"
             )
-            if not {"X25519", "X25519MLKEM768"}.issubset(pivot.columns):
+            if not {BASELINE, HYBRID}.issubset(pivot.columns):
                 continue
-            sub = pivot[["X25519", "X25519MLKEM768"]].dropna()
+            sub = pivot[[BASELINE, HYBRID]].dropna()
             n_pairs = len(sub)
             if n_pairs < 2:
                 continue
 
-            classical = sub["X25519"].to_numpy(dtype=float)
-            hybrid = sub["X25519MLKEM768"].to_numpy(dtype=float)
-            delta = hybrid - classical
+            baseline = sub[BASELINE].to_numpy(dtype=float)
+            hybrid = sub[HYBRID].to_numpy(dtype=float)
+            delta = hybrid - baseline
 
-            t_stat, p_raw = sst.ttest_rel(hybrid, classical)
+            t_stat, p_raw = sst.ttest_rel(hybrid, baseline)
             dfree = n_pairs - 1
             mean_delta = float(np.mean(delta))
             std_delta = float(np.std(delta, ddof=1))
@@ -63,13 +71,13 @@ def build_paired_tests(df: pd.DataFrame, out: Path) -> None:
 
             rows.append({
                 "test": "student_t_paired",
-                "algorithm_a": "X25519",
-                "algorithm_b": "X25519MLKEM768",
+                "algorithm_a": BASELINE,
+                "algorithm_b": HYBRID,
                 "egress_delay_ms": int(delay),
                 "egress_loss_pct": int(loss),
                 "metric": metric,
                 "n_pairs": n_pairs,
-                "mean_x25519_ms": float(np.mean(classical)),
+                "mean_x25519_ms": float(np.mean(baseline)),
                 "mean_x25519mlkem768_ms": float(np.mean(hybrid)),
                 "mean_delta_ms": mean_delta,
                 "median_delta_ms": float(np.median(delta)),
@@ -81,7 +89,7 @@ def build_paired_tests(df: pd.DataFrame, out: Path) -> None:
                 "p_value_raw": float(p_raw),
                 "p_value_fdr_bh": np.nan,
                 "significant_fdr_0_05": False,
-                "cohen_d_paired": paired_cohens_d(hybrid, classical),
+                "cohen_d_paired": paired_cohens_d(hybrid, baseline),
             })
 
     res = pd.DataFrame(rows, columns=OUTPUT_COLUMNS)
@@ -94,9 +102,5 @@ def build_paired_tests(df: pd.DataFrame, out: Path) -> None:
         res["p_value_fdr_bh"] = fdr
         res["significant_fdr_0_05"] = np.isfinite(fdr) & (fdr < 0.05)
 
-    res.to_csv(out / "tests_statistiques.csv", index=False)
-    print(f"[stats] tests_statistiques.csv ecrit ({len(res)} lignes)")
-
-
-def run(df: pd.DataFrame, out: Path) -> None:
-    build_paired_tests(df, out)
+    res.to_csv(out / OUTPUT_FILE, index=False)
+    return len(res)

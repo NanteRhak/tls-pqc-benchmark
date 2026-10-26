@@ -42,7 +42,7 @@ containing a space is impossible — no group name does.
 
 | Code | Cause |
 |---|---|
-| `0` | Normal end; `clear_qdisc` also runs on this path (`:141`) |
+| `0` | Normal end; the `EXIT` trap clears the qdisc |
 | `1` | Preflight failure (`command -v`, OpenSSL version, `eth0` missing, unknown TLS group) or an unexpected error under `set -Eeuo pipefail` |
 | `2` | Invalid `DELAY`/`LOSS` pair (`:18`, `:22`) |
 
@@ -81,9 +81,9 @@ Three guards before the cell is accepted:
 
 | Condition | Message (stderr) | Exit |
 |---|---|---|
-| Only one of the two set | `DELAY et LOSS doivent etre definis ensemble` | 2 |
-| Either value not a plain integer | `DELAY et LOSS doivent etre des entiers (ms, %)` | 2 |
-| Both valid | `ATTENTION: cellule unique 50ms/2% -- la matrice complete (0/20/50/100 ms) est ignoree.` | continues |
+| Only one of the two set | `DELAY and LOSS must be set together` | 2 |
+| Either value not a plain integer | `DELAY and LOSS must be integers (ms, %)` | 2 |
+| Both valid | `WARNING: single cell 50ms/2% -- the full matrix (0/20/50/100 ms) is ignored.` | continues |
 
 The validation regex is `^[0-9]+$` (`:21`), so `07` and `0` pass, `-5`, `5.5` and `5%`
 do not. Percent values above 100 are accepted and will simply fail every connection —
@@ -131,14 +131,14 @@ openssl version | awk '{print $2}'  == 3.5.*
 for group in "${TLSGROUPS[@]}"; do openssl list -tls1_3 -tls-groups | grep -Fix "$group"; done
 ```
 
-Each check aborts with a French message on stderr:
+Each check aborts with an error message on stderr:
 
 | Check | Failure message |
 |---|---|
 | `tc`, `tcpdump` present | silent (`command -v` exits non-zero under `set -e`) |
-| OpenSSL 3.5.x | `OpenSSL 3.5.x requis` |
-| `eth0` in the container | `eth0 absent dans le conteneur client` |
-| group known to OpenSSL | `Groupe TLS indisponible: <group>` |
+| OpenSSL 3.5.x | `OpenSSL 3.5.x is required` |
+| `eth0` in the container | `eth0 is missing from the client container` |
+| group known to OpenSSL | `TLS group unavailable: <group>` |
 
 The OpenSSL version check is a **string** comparison against `3.5.*` (`:45`), so
 3.4.x, 3.6.x and LibreSSL are all rejected: `X25519MLKEM768` is the OpenSSL 3.5
@@ -318,10 +318,9 @@ produces a header-only CSV and leaves `run_meta.txt` without the plan block. A
 
 ## 7. End of run
 
-`:140-141` prints a blank line to stderr and calls `clear_qdisc` explicitly. The
-`EXIT` trap then calls it a second time, harmlessly. Nothing else is finalised: the CSV
-is left open for the next run to truncate, and the containers are torn down by `run.sh`
-on its own `EXIT`/`INT`/`TERM` trap.
+The `EXIT` trap calls `clear_qdisc` once. Nothing else is finalised: the CSV is left
+open for the next run to truncate, and the containers are torn down by `run.sh` on its
+own `EXIT`/`INT`/`TERM` trap.
 
 To resume a partial matrix, re-run the remaining cells one at a time and collect the
 rows yourself — each `./run.sh` truncates the CSV (`printf '%s\n' "$HEADER" > "$OUT"`,
@@ -343,13 +342,13 @@ wc -l all.csv                                # 1 header + 5 cells x 2 algorithms
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `OpenSSL 3.5.x requis` | Image built before the OpenSSL 3.5 bump, or built by an older `Dockerfile` | `podman rmi localhost/lab-tls-bench:latest && ./run.sh` (the image is only built when absent) |
-| `Groupe TLS indisponible: X25519MLKEM768` | Same cause, or a group renamed upstream | `podman exec tls_client openssl list -tls1_3 -tls-groups` to see the accepted names |
-| `eth0 absent dans le conteneur client` | The client was started without the usual compose file, or a different network mode | Start through `run.sh` / `podman-compose.yml` |
+| `OpenSSL 3.5.x is required` | Image built before the OpenSSL 3.5 bump, or built by an older `Dockerfile` | `podman rmi localhost/lab-tls-bench:latest && ./run.sh` (the image is only built when absent) |
+| `TLS group unavailable: X25519MLKEM768` | Same cause, or a group renamed upstream | `podman exec tls_client openssl list -tls1_3 -tls-groups` to see the accepted names |
+| `eth0 is missing from the client container` | The client was started without the usual compose file, or a different network mode | Start through `run.sh` / `podman-compose.yml` |
 | `RTNETLINK answers: Operation not permitted` | `CAP_NET_ADMIN` missing | Check `cap_add` in `podman-compose.yml` (rootless + pasta works, tested with podman 5.8) |
 | `tcpdump: … Operation not permitted` | `CAP_NET_RAW` missing | Same as above |
-| `DELAY et LOSS doivent etre definis ensemble` | Only one of the pair set | Set both, or neither |
-| `DELAY et LOSS doivent etre des entiers (ms, %)` | Non-integer value | `DELAY=50 LOSS=2` — no units, no decimals, no minus |
+| `DELAY and LOSS must be set together` | Only one of the pair set | Set both, or neither |
+| `DELAY and LOSS must be integers (ms, %)` | Non-integer value | `DELAY=50 LOSS=2` — no units, no decimals, no minus |
 | Empty `pcapng` for some runs | `tcpdump` not bound yet, or killed mid-write | Raise the two `sleep 1` at `:86` and `:105` |
 | All timing columns empty, captures fine | `tshark` missing from the image | Rebuild the image |
 | Row says `ok` with empty timings | Capture lost | Read `client_<group>_d…_r….err` |

@@ -15,15 +15,15 @@ read -r -a TLSGROUPS <<< "${TLSGROUPS:-X25519 X25519MLKEM768}"
 declare -a CELLS=()
 if [[ -n "${DELAY:-}" || -n "${LOSS:-}" ]]; then
   if [[ -z "${DELAY:-}" || -z "${LOSS:-}" ]]; then
-    echo "DELAY et LOSS doivent etre definis ensemble" >&2
+    echo "DELAY and LOSS must be set together" >&2
     exit 2
   fi
   if ! [[ "$DELAY" =~ ^[0-9]+$ ]] || ! [[ "$LOSS" =~ ^[0-9]+$ ]]; then
-    echo "DELAY et LOSS doivent etre des entiers (ms, %)" >&2
+    echo "DELAY and LOSS must be integers (ms, %)" >&2
     exit 2
   fi
   CELLS=("${DELAY}:${LOSS}")
-  echo "ATTENTION: cellule unique ${DELAY}ms/${LOSS}% -- la matrice complete (0/20/50/100 ms) est ignoree." >&2
+  echo "WARNING: single cell ${DELAY}ms/${LOSS}% -- the full matrix (0/20/50/100 ms) is ignored." >&2
 else
   for delay in 0 20 50 100; do
     if (( delay == 0 || delay == 20 )); then
@@ -42,12 +42,12 @@ printf '%s\n' "$HEADER" > "$OUT"
 command -v tc >/dev/null
 command -v tcpdump >/dev/null
 command -v openssl >/dev/null
-[[ "$(openssl version | awk '{print $2}')" == 3.5.* ]] || { echo "OpenSSL 3.5.x requis" >&2; exit 1; }
-[[ -e /sys/class/net/eth0 ]] || { echo "eth0 absent dans le conteneur client" >&2; exit 1; }
+[[ "$(openssl version | awk '{print $2}')" == 3.5.* ]] || { echo "OpenSSL 3.5.x is required" >&2; exit 1; }
+[[ -e /sys/class/net/eth0 ]] || { echo "eth0 is missing from the client container" >&2; exit 1; }
 
 for group in "${TLSGROUPS[@]}"; do
   openssl list -tls1_3 -tls-groups 2>/dev/null | tr ':' '\n' | grep -Fix "$group" >/dev/null || {
-    echo "Groupe TLS indisponible: $group" >&2; exit 1;
+    echo "TLS group unavailable: $group" >&2; exit 1;
   }
 done
 
@@ -100,8 +100,7 @@ execute_case() {
     set -e
 
     if (( rc == 0 )); then status=ok; else status=fail; fi
-    # Laisse le temps a la capture (buffer libpcap) de drainer les trames,
-    # sinon la sauvegarde du pcapng est vide apres kill -TERM.
+    # Give the libpcap buffer time to drain; otherwise kill -TERM can leave an empty pcapng.
     sleep 1
     kill -TERM "$tcpdump_pid" 2>/dev/null || true
     wait "$tcpdump_pid" 2>/dev/null || true
@@ -117,10 +116,9 @@ execute_case() {
   printf '\n' >&2
 }
 
-echo "=== Benchmark: ${#CELLS[@]} cellules, ${#TLSGROUPS[@]} algos, $TOTAL_CASES runs ===" >&2
+echo "=== Benchmark: ${#CELLS[@]} cells, ${#TLSGROUPS[@]} algorithms, $TOTAL_CASES runs ===" >&2
 
 # Append the resolved run plan to the provenance file that run.sh started.
-# The matrix logic lives here, so it is recorded from here rather than recomputed.
 {
   echo "algorithms:    ${TLSGROUPS[*]}"
   echo "runs_per_case: $RUNS_PER_CASE"
@@ -136,6 +134,3 @@ for cell in "${CELLS[@]}"; do
     execute_case "$delay" "$loss" "$group"
   done
 done
-
-echo "" >&2
-clear_qdisc

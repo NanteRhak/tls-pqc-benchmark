@@ -1,12 +1,12 @@
 FROM alpine:edge
 
-# Fonction shell: exécute `apk add --no-cache $*` avec tentatives contre un miroir instable.
+# Shell helper: run `apk add --no-cache $*` with retries against an unstable mirror.
 RUN apk_add_retry() { \
       i=0; \
       while ! apk add --no-cache "$@"; do \
         i=$((i+1)); \
-        [ "$i" -ge 5 ] && { echo "apk: aband apres 5 tentatives" >&2; exit 1; }; \
-        echo "apk: tentative $i/5, nouvel essai dans 3s..." >&2; \
+        [ "$i" -ge 5 ] && { echo "apk: giving up after 5 attempts" >&2; exit 1; }; \
+        echo "apk: attempt $i/5 failed, retrying in 3s..." >&2; \
         sleep 3; \
       done; \
     }; \
@@ -21,12 +21,12 @@ RUN apk_add_retry() { \
       ca-certificates \
       netcat-openbsd
 
-# tshark (gros paquet) dans une couche séparée : retentative indépendante et cache partagé.
+# tshark is a large package in its own layer: independent retries and shared cache.
 RUN i=0; \
     while ! apk add --no-cache tshark; do \
       i=$((i+1)); \
-      [ "$i" -ge 5 ] && { echo "apk tshark: aband apres 5 tentatives" >&2; exit 1; }; \
-      echo "apk tshark: tentative $i/5, nouvel essai dans 3s..." >&2; \
+      [ "$i" -ge 5 ] && { echo "apk tshark: giving up after 5 attempts" >&2; exit 1; }; \
+      echo "apk tshark: attempt $i/5 failed, retrying in 3s..." >&2; \
       sleep 3; \
     done
 
