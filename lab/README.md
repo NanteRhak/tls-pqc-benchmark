@@ -7,10 +7,9 @@ classical **`X25519`**, over **TLS 1.3** connections, under simulated WAN condit
 
 It is designed to be **100% Podman**: no dependency on Docker or `docker-compose`.
 
-This branch is the **measurement harness only**. It produces raw captures plus a
-timing index; the statistical analysis is being rewritten and is not here yet.
-`Dockerfile.analysis` and `requirements-analysis.txt` are parked for that work and are
-not wired to anything.
+This branch contains the **measurement harness** and a containerised **statistical
+analysis** of the resulting timing CSV. The analysis runs in Podman with the
+dependencies pinned in `requirements-analysis.txt`.
 
 ---
 
@@ -88,8 +87,11 @@ contain everything needed to measure memory or CPU later, if that analysis comes
 | `certs/setup_certs.sh` | Generates a CA and a server certificate (RSA 2048, SAN `tls-server`) if absent. |
 | `scripts/run_benchmark.sh` | Measurement loop: netem → capture → `openssl s_client` → metric extraction. |
 | `scripts/extract_metrics.py` | Reads the pcap (with the TLS key log) and emits one CSV row (12 columns). |
-| `Dockerfile.analysis` | **Parked.** Python 3.12-slim analysis image, retained for the statistics rewrite. Not built by anything. |
-| `requirements-analysis.txt` | **Parked.** Pinned versions of the analysis stack, retained for the statistics rewrite. Not installed by anything. |
+| `run_analysis.sh` | Entry point for the statistical analysis: runs the analysis image on `raw_data/benchmark_results.csv` and writes `analysis_out/tests_statistiques.csv`. |
+| `scripts/analysis/` | Paired Student t-tests, global Benjamini-Hochberg FDR and paired Cohen's d, containerised with the image below. |
+| `docs/scripts/` | Reference documentation for the two measurement scripts, the artifacts they produce, and a customization guide. Start at [`docs/scripts/README.md`](docs/scripts/README.md). |
+| `Dockerfile.analysis` | Python 3.12-slim analysis image with the dependencies from `requirements-analysis.txt`. |
+| `requirements-analysis.txt` | Pinned versions of the analysis stack (numpy, scipy, matplotlib, pandas, statsmodels). |
 
 ---
 
@@ -202,7 +204,38 @@ from them at any time.
 
 ---
 
-## 7. Reproducibility and limits
+## 7. Statistical analysis
+
+The analysis compares `X25519MLKEM768` with `X25519` for every `(delay, loss)` cell,
+pairing runs by `run_id`. It covers all timing columns
+(`tcp_handshake_ms`, `tls_handshake_ms`, `tls_to_app_ms`, `app_response_ms`, `e2e_ms`)
+and applies:
+
+- a **paired Student t-test** (two-sided) per cell and metric;
+- a **global Benjamini-Hochberg FDR** correction across all cell × metric tests;
+- a **paired Cohen's d** (`mean(delta) / std(delta, ddof=1)`);
+- a 95 % confidence interval for the mean delta.
+
+Only `status=ok` rows with non-empty paired timings are used; at least two complete
+pairs are required. The delta is always `X25519MLKEM768 − X25519`.
+
+```bash
+./run_analysis.sh          # uses localhost/lab-analysis:latest
+./run_analysis.sh --check  # prints the Python analysis stack versions
+```
+
+The result is `analysis_out/tests_statistiques.csv`, one row per cell × metric, with
+the raw p-value, the FDR-adjusted p-value, the significance flag and Cohen's d.
+
+The analysis image is built explicitly if needed; it is not rebuilt automatically:
+
+```bash
+./run_analysis.sh --build
+```
+
+---
+
+## 8. Reproducibility and limits
 
 - Timing measurements are extracted from the **network capture** client side: they reflect
   the client's point of view (including `netem` timestamps).
@@ -218,7 +251,7 @@ from them at any time.
 
 ---
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 | Symptom | Cause / fix |
 |---|---|
@@ -235,7 +268,7 @@ from them at any time.
 
 ---
 
-## 9. Cleanup
+## 10. Cleanup
 
 The script stops the stack automatically. To wipe everything:
 

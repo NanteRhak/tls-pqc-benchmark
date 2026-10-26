@@ -3,3 +3,4 @@ lab/certs/*.key
 lab/certs/*.crt
 lab/certs/*.srl
 lab/scripts/**/__pycache__/
+lab/analysis_out/
