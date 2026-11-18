@@ -9,7 +9,7 @@ command -v podman >/dev/null || { echo "podman is required" >&2; exit 1; }
 IMG=localhost/lab-analysis:latest
 DATA_DIR="$ROOT/raw_data"
 CODE_DIR="$ROOT/scripts/analysis"
-OUT_DIR="$ROOT/analysis_out"
+OUT_DIR="$ROOT/analysis_out/csv"
 
 if [[ "${1:-}" == "--build" ]]; then
   podman build -f Dockerfile.analysis -t "$IMG" .

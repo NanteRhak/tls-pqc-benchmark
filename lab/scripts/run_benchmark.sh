@@ -36,7 +36,7 @@ else
   done
 fi
 
-mkdir -p /raw_data
+mkdir -p /raw_data/pcap /raw_data/keylog /raw_data/client_err
 printf '%s\n' "$HEADER" > "$OUT"
 
 command -v tc >/dev/null
@@ -76,9 +76,9 @@ execute_case() {
 
     local ts pcap keylog err rc status
     ts="$(date +%s%3N)"
-    pcap="/raw_data/trace_${group}_d${delay}_l${loss}_r${run}.pcapng"
-    keylog="/raw_data/key_${group}_d${delay}_l${loss}_r${run}.log"
-    err="/raw_data/client_${group}_d${delay}_l${loss}_r${run}.err"
+    pcap="/raw_data/pcap/trace_${group}_d${delay}_l${loss}_r${run}.pcapng"
+    keylog="/raw_data/keylog/key_${group}_d${delay}_l${loss}_r${run}.log"
+    err="/raw_data/client_err/client_${group}_d${delay}_l${loss}_r${run}.err"
 
     rm -f "$pcap" "$keylog" "$err"
     tcpdump -i eth0 -U -w "$pcap" >/dev/null 2>"$err" &
