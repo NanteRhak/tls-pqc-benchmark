@@ -41,3 +41,4 @@ report: report/projet.md
 clean:
 	-sudo net/teardown.sh >/dev/null 2>&1 || true
 	rm -rf data/raw data/pcap
+	rm -rf /tmp/quantum-vpn

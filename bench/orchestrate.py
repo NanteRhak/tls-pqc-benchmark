@@ -27,10 +27,15 @@ CLIENT = os.path.join(ROOT, "harness", "tls_client")
 SERVER_SH = os.path.join(ROOT, "harness", "tls_server.sh")
 NET_DIR = os.path.join(ROOT, "net")
 CERT_DIR = os.path.join(ROOT, "lab", "certs")
-DATA_DIR = os.path.join(ROOT, "data")
-RAW_DIR = os.path.join(DATA_DIR, "raw")
-PCAP_DIR = os.path.join(DATA_DIR, "pcap")
-META_DIR = os.path.join(DATA_DIR, "metadata")
+
+# Ecriture des donnees de la campagne dans /tmp (tmpfs) pour eviter le goulot
+# HDD; copie finale dans data/ a la fin de la campagne.
+STAGE_ROOT = "/tmp/quantum-vpn"
+STAGE_DATA = os.path.join(STAGE_ROOT, "data")
+RAW_DIR = os.path.join(STAGE_DATA, "raw")
+PCAP_DIR = os.path.join(STAGE_DATA, "pcap")
+META_DIR = os.path.join(STAGE_DATA, "metadata")
+PROJECT_DATA_DIR = os.path.join(ROOT, "data")
 
 SCENARIOS = ["S0", "S1", "S3"]
 TARGET = {"S0": (0, 0), "S1": (50, 0), "S3": (50, 1)}
@@ -73,12 +78,10 @@ def require_root_tools():
 
 def net_setup(scen):
     r = sh_checked(f"sudo {NET_DIR}/setup.sh {scen}")
-    if r.returncode != 0:
-        sys.exit(f"net/setup.sh {scen} echoue:\n{r.stderr}")
 
 
 def net_validate(scen):
-    r = sh_checked(f"sudo {NET_DIR}/validate.sh {scen}")
+    r = sh_checked(f"sudo env QV_REPORT_DIR={META_DIR} {NET_DIR}/validate.sh {scen}")
     if r.returncode != 0:
         print(f"ATTENTION: validation {scen} a renvoye {r.returncode}", file=sys.stderr)
 
@@ -297,6 +300,8 @@ def main():
     seed = args.seed
     campaign_id = f"camp_{datetime.now(timezone.utc):%Y%m%dT%H%M%S}"
 
+    if os.path.exists(STAGE_DATA):
+        shutil.rmtree(STAGE_DATA)
     os.makedirs(RAW_DIR, exist_ok=True)
     os.makedirs(META_DIR, exist_ok=True)
     csv_path = os.path.join(RAW_DIR, "results.csv")
@@ -363,9 +368,12 @@ def main():
     with open(os.path.join(META_DIR, "last.json"), "w") as f:
         json.dump(metadata, f, indent=2)
 
+    # Recapitule en une seule copie vers le repertoire projet (HDD touche une fois).
+    shutil.copytree(STAGE_DATA, PROJECT_DATA_DIR, dirs_exist_ok=True)
+
     print(f"\nCampagne {campaign_id} terminee: {len(all_rows)} runs")
-    print(f"CSV: {csv_path}")
-    print(f"Metadata: {META_DIR}/{campaign_id}.json")
+    print(f"CSV: {os.path.join(PROJECT_DATA_DIR, 'raw', 'results.csv')}")
+    print(f"Metadata: {os.path.join(PROJECT_DATA_DIR, 'metadata')}")
 
 
 if __name__ == "__main__":

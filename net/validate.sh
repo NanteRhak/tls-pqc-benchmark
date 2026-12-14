@@ -3,8 +3,8 @@
 # Usage: sudo net/validate.sh <S0|S1|S3>
 set -euo pipefail
 SCEN="${1:-S0}"
-REPORT="data/metadata/net_validation_${SCEN}.txt"
-mkdir -p data/metadata
+REPORT="${QV_REPORT_DIR:-data/metadata}/net_validation_${SCEN}.txt"
+mkdir -p "$(dirname "$REPORT")"
 
 case "$SCEN" in
   S0) TARGET_RTT=0; TARGET_LOSS=0; DELAY="" ;;
