@@ -1,7 +1,22 @@
-lab/raw_data/
-lab/certs/*.key
+data/raw/
+data/pcap/
+data/metadata/*.json
+!data/metadata/.keep
+analysis_out/
+raw_data/
+certs/*.crt
+certs/*.key
+certs/*.csr
+certs/*.srl
+certs/server.ext
+__pycache__/
+*.pyc
+
+# Binaire genere par make build (pas de commit)
+harness/tls_client
+
+# Certificats generates par lab/certs/setup_certs.sh (pas de commit)
 lab/certs/*.crt
+lab/certs/*.key
+lab/certs/*.csr
 lab/certs/*.srl
-lab/scripts/**/__pycache__/
-lab/analysis_out/
-graphify-out/
