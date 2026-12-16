@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Delta analysis: hybrid - classical per cell and metric, plus Markdown report."""
+"""Median delta analysis: hybrid - classical per cell, plus Markdown report."""
 from __future__ import annotations
 
 import argparse
 import csv
 from pathlib import Path
+from statistics import median
 
 BASELINE = "X25519"
 HYBRID = "X25519MLKEM768"
-METRICS = ("tcp_handshake_ms", "tls_handshake_ms")
+METRIC = "tls_handshake_ms"
 OUTPUT_CSV = "analysis.csv"
 OUTPUT_REPORT = "report.md"
 
@@ -18,25 +19,28 @@ def load_rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(fh))
 
 
-def value(rows, delay, loss, run_id, algorithm, metric):
-    for row in rows:
+def median_value(rows, delay, loss, algorithm):
+    values = [
+        float(r[METRIC])
+        for r in rows
         if (
-            row["egress_delay_ms"] == str(delay)
-            and row["egress_loss_pct"] == str(loss)
-            and row["run_id"] == str(run_id)
-            and row["algorithm"] == algorithm
-            and row["status"] == "ok"
-            and row.get(metric)
-        ):
-            return float(row[metric])
-    return None
+            r["egress_delay_ms"] == str(delay)
+            and r["egress_loss_pct"] == str(loss)
+            and r["algorithm"] == algorithm
+            and r["status"] == "ok"
+            and r.get(METRIC)
+        )
+    ]
+    return median(values) if values else None
 
 
 def build_report(data: Path, analysis_csv: Path, analysis_rows) -> str:
     lines = [
         "# TLS 1.3 Handshake Benchmark — X25519 vs X25519MLKEM768",
         "",
-        "Comparison metric: `hybrid - classical` (X25519MLKEM768 - X25519) in milliseconds. No statistical analysis.",
+        "Comparison: median `tls_handshake_ms` per algorithm per cell; "
+        "`delta = hybrid median - classical median` (X25519MLKEM768 - X25519) "
+        "in milliseconds. No statistical analysis.",
         "",
         "## Run metadata",
         "",
@@ -53,22 +57,21 @@ def build_report(data: Path, analysis_csv: Path, analysis_rows) -> str:
         f"- Benchmark CSV: `{data.name}` (in `lab/raw_data/`)",
         f"- Analysis CSV: `{analysis_csv.name}` (in `lab/analysis_out/`)",
         "",
-        "## Delta per cell",
+        "## Median delta per cell",
         "",
-        "| delay (ms) | loss (%) | metric | x25519 (ms) | x25519mlkem768 (ms) | delta (ms) | status |",
-        "|---|---|---|---|---|---|---|",
+        "| delay (ms) | loss (%) | x25519 median (ms) | x25519mlkem768 median (ms) | delta (ms) | status |",
+        "|---|---|---|---|---|---|",
     ]
-    for row in analysis_rows:
-        delay, loss, _run_id, metric, baseline, hybrid, delta, status = row
+    for delay, loss, baseline, hybrid, delta, status in analysis_rows:
         lines.append(
-            f"| {delay} | {loss} | {metric} | {baseline} | {hybrid} | {delta} | {status} |"
+            f"| {delay} | {loss} | {baseline} | {hybrid} | {delta} | {status} |"
         )
     lines.append("")
     return "\n".join(lines)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="TLS 1.3 handshake delta analysis")
+    parser = argparse.ArgumentParser(description="TLS 1.3 handshake median delta analysis")
     parser.add_argument("--data", default="/data/benchmark_results.csv")
     parser.add_argument("--out", default="/out")
     args = parser.parse_args()
@@ -83,31 +86,26 @@ def main() -> int:
 
     rows = load_rows(data)
     cells = sorted({(int(r["egress_delay_ms"]), int(r["egress_loss_pct"])) for r in rows})
-    run_ids = sorted({int(r["run_id"]) for r in rows})
 
     analysis_rows = []
     for delay, loss in cells:
-        for run_id in run_ids:
-            for metric in METRICS:
-                baseline = value(rows, delay, loss, run_id, BASELINE, metric)
-                hybrid = value(rows, delay, loss, run_id, HYBRID, metric)
-                if baseline is None or hybrid is None:
-                    analysis_rows.append(
-                        [delay, loss, run_id, metric, "", "", "", "missing"]
-                    )
-                    continue
-                delta = hybrid - baseline
-                analysis_rows.append([
-                    delay, loss, run_id, metric,
-                    f"{baseline:.3f}", f"{hybrid:.3f}",
-                    f"{delta:.3f}", "ok",
-                ])
+        baseline = median_value(rows, delay, loss, BASELINE)
+        hybrid = median_value(rows, delay, loss, HYBRID)
+        if baseline is None or hybrid is None:
+            analysis_rows.append([delay, loss, "", "", "", "missing"])
+            continue
+        analysis_rows.append([
+            delay, loss,
+            f"{baseline:.3f}", f"{hybrid:.3f}",
+            f"{hybrid - baseline:.3f}", "ok",
+        ])
 
     with (out / OUTPUT_CSV).open("w", newline="") as fh:
         writer = csv.writer(fh, lineterminator="\n")
         writer.writerow([
-            "egress_delay_ms", "egress_loss_pct", "run_id", "metric",
-            "x25519_ms", "x25519mlkem768_ms", "delta_ms", "status",
+            "egress_delay_ms", "egress_loss_pct",
+            "x25519_median_ms", "x25519mlkem768_median_ms",
+            "delta_ms", "status",
         ])
         writer.writerows(analysis_rows)
 

@@ -54,8 +54,6 @@ def time_of(predicate):
             return float(row["frame.time_epoch"])
     return None
 
-syn = time_of(lambda r: r["ip.src"] == client and truthy(r["tcp.flags.syn"]) and not truthy(r["tcp.flags.ack"]))
-synack = time_of(lambda r: r["ip.src"] == server and truthy(r["tcp.flags.syn"]) and truthy(r["tcp.flags.ack"]))
 client_hello = time_of(lambda r: r["ip.src"] == client and "1" in r["tls.handshake.type"].split(","))
 finished = time_of(lambda r: r["ip.src"] == server and "20" in r["tls.handshake.type"].split(","))
 
@@ -63,6 +61,6 @@ def ms(a, b):
     return "" if a is None or b is None else f"{(b-a)*1000:.3f}"
 
 out = [timestamp, run_id, group, delay, loss, status, client_rc,
-       ms(syn, synack), ms(client_hello, finished)]
+       ms(client_hello, finished)]
 writer = csv.writer(sys.stdout, lineterminator="\n")
 writer.writerow(out)

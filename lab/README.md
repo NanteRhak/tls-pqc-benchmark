@@ -7,26 +7,25 @@ classical **`X25519`**, over **TLS 1.3** connections, under simulated WAN condit
 
 It is designed to be **100% Podman**: no dependency on Docker or `docker-compose`.
 
-This branch contains the **measurement harness** and a lightweight **delta
+This branch contains the **measurement harness** and a lightweight **median-delta
 analysis** of the resulting timing CSV. It evaluates the **full TLS handshake only**
-(no HTTP request/response) and reports `X25519MLKEM768 − X25519` in milliseconds.
-There is **no statistical analysis** (no t-test, no FDR, no effect size).
+(no HTTP request/response) and reports `X25519MLKEM768 − X25519` in milliseconds,
+comparing the median of 10 runs per algorithm per cell. There is **no statistical
+analysis** (no t-test, no FDR, no effect size).
 
 ---
 
 ## 1. Expected result
 
 After a **full run** (no overrides), `raw_data/benchmark_results.csv` contains
-**9 lines** (1 header + 8 measurements):
+**61 lines** (1 header + 60 measurements):
 
 - **2 algorithms**: `X25519`, `X25519MLKEM768`
-- **2 latencies**: 0, 50 ms
-- **2 losses**: 0, 1 %
-- **5 ms jitter** (`netem`) on every cell
-- **1 repetition** per combination
+- **3 cells**: `0:0`, `50:0`, `50:1` — the 0 ms baseline has no packet loss
+- **no jitter** by default; opt in with `JITTER=<ms>`
+- **10 repetitions** per combination
 
-That gives **4 cells** — `0:0`, `0:1`, `50:0`, `50:1` — × 2 algorithms × 1 run =
-**8 connections** measured individually.
+That gives 3 cells × 2 algorithms × 10 runs = **60 connections** measured individually.
 
 Each connection also writes, in `raw_data/`:
 
@@ -101,8 +100,8 @@ contain everything needed to measure memory or CPU later, if that analysis comes
 | `certs/setup_certs.sh` | Generates an Ed25519 CA and an Ed25519 server certificate (SAN `tls-server`) if absent. |
 | `scripts/run_server.sh` | Starts `openssl s_server` and applies each requested cell's `tc netem` on the server egress via `/control`. |
 | `scripts/run_benchmark.sh` | Measurement loop: request netem cell → capture → `openssl s_client` (handshake only) → metric extraction. |
-| `scripts/extract_metrics.py` | Reads the pcap (with the TLS key log) and emits one CSV row (9 columns). |
-| `scripts/analyze.py` | Computes `X25519MLKEM768 − X25519` per cell and metric, writes `analysis_out/analysis.csv` and `analysis_out/report.md`. |
+| `scripts/extract_metrics.py` | Reads the pcap (with the TLS key log) and emits one CSV row (8 columns). |
+| `scripts/analyze.py` | Computes the median `X25519MLKEM768 − X25519` per cell, writes `analysis_out/analysis.csv` and `analysis_out/report.md`. |
 | `run_analysis.sh` | Runs `scripts/analyze.py` in the existing lab image. |
 
 ---
@@ -125,7 +124,7 @@ docker-compose. The lab works **rootless** (tested with podman 5.8 + pasta).
 ## 5. Usage
 
 ```bash
-make bench        # full benchmark: 8 runs
+make bench        # full benchmark: 60 runs
 make analysis     # analysis_out/analysis.csv + analysis_out/report.md
 make report       # alias for make analysis
 make all          # bench + analysis
@@ -133,8 +132,8 @@ make clean        # remove containers and outputs
 make help         # list targets
 ```
 
-`make bench` runs `./run.sh` with `RUNS_PER_CASE=1`,
-`TLSGROUPS="X25519 X25519MLKEM768"` and `JITTER=5`.
+`make bench` runs `./run.sh` with `RUNS_PER_CASE=10`,
+`TLSGROUPS="X25519 X25519MLKEM768"` and `JITTER=0`.
 
 ### What `run.sh` does automatically
 
@@ -159,32 +158,36 @@ The stack is torn down cleanly at the end (trap `cleanup`).
 
 ### Overrides
 
-The 0/50 ms × 0/1 % matrix is fixed by the lab design and is **not** configurable.
-These variables are, and `run.sh` forwards them into the container:
+The default cells (`0:0`, `50:0`, `50:1`) are fixed by the lab design; the 0 ms baseline
+has no packet loss. `DELAY` and `LOSS` replace them with a single custom cell. These
+variables are, and `run.sh` forwards them into the container:
 
 | Variable | Default | Effect |
 |---|---|---|
-| `JITTER` | `5` | Server-egress jitter in ms (`netem`), applied to every cell. Set `JITTER=0` to disable jitter. |
+| `JITTER` | `0` | Server-egress jitter in ms (`netem`), applied to every cell. Default off; set e.g. `JITTER=5` to add it. |
 | `DELAY` | unset | Server-egress delay in ms. Must be set together with `LOSS`. |
 | `LOSS` | unset | Server-egress loss in percent. Must be set together with `DELAY`. |
-| `RUNS_PER_CASE` | `1` | Repetitions per cell. |
-| `TLSGROUPS` | `X25519 X25519MLKEM768` | Algorithms to measure. |
+| `RUNS_PER_CASE` | `10` | Repetitions per cell. |
+| `TLSGROUPS` | `X25519 X25519MLKEM768` | Algorithms to measure; may be a single custom group. |
 
-Setting `DELAY` and `LOSS` selects **one cell measured across both algorithms**, skipping
-the matrix walk entirely. The run prints a warning that the fixed matrix is being
-overridden, and the progress total reflects the single cell rather than 8 runs. Setting
-only one of the two is an error.
+Setting `DELAY` and `LOSS` selects **one cell measured across every algorithm in
+`TLSGROUPS`**, skipping the matrix walk entirely. The run prints a warning that the fixed
+matrix is being overridden, and the progress total reflects the single cell rather than
+60 runs. Setting only one of the two is an error.
 
 ```bash
-# Disable jitter (full delay/loss matrix)
-make bench JITTER=0
+# Add 5 ms jitter to the full delay/loss matrix
+make bench JITTER=5
 
-# One cell, both algorithms, 1 repetition each
+# One custom cell, both algorithms, 10 repetitions each
 DELAY=50 LOSS=1 make bench
+
+# One algorithm only, custom cell, 3 repetitions
+TLSGROUPS=X25519 DELAY=50 LOSS=1 RUNS_PER_CASE=3 make bench
 ```
 
-`DELAY=0 LOSS=0 JITTER=0` is the un-impaired baseline: no `netem` qdisc is applied at
-all. With the default `JITTER=5`, a jitter-only qdisc is installed even at `0:0`.
+`DELAY=0 LOSS=0 JITTER=0` (the default) is the un-impaired baseline: no `netem` qdisc is
+applied at all. With `JITTER>0`, a jitter-only qdisc is installed even at `0:0`.
 
 ### Provenance
 
@@ -199,7 +202,7 @@ lives in the harness, so it is recorded from there rather than recomputed on the
 ## 6. CSV format
 
 ```text
-timestamp,run_id,algorithm,egress_delay_ms,egress_loss_pct,status,client_exit,tcp_handshake_ms,tls_handshake_ms
+timestamp,run_id,algorithm,egress_delay_ms,egress_loss_pct,status,client_exit,tls_handshake_ms
 ```
 
 | Column | Meaning |
@@ -210,15 +213,14 @@ timestamp,run_id,algorithm,egress_delay_ms,egress_loss_pct,status,client_exit,tc
 | `egress_delay_ms` / `egress_loss_pct` | `netem` latency/loss applied on the server egress |
 | `status` | `ok` if `openssl s_client` returned 0, otherwise `fail` |
 | `client_exit` | client exit code |
-| `tcp_handshake_ms` | SYN → SYN-ACK |
 | `tls_handshake_ms` | ClientHello → server Finished |
 
-If the capture came out empty the row is still written, with the two timing fields
-empty. `status` then reflects the client exit code alone, so it can read `ok` on a run
-whose capture was lost — an empty timing field is the reliable failure signal.
+If the capture came out empty the row is still written, with the timing field empty.
+`status` then reflects the client exit code alone, so it can read `ok` on a run whose
+capture was lost — an empty timing field is the reliable failure signal.
 
-The timing columns are a convenience index over the captures, derived by `tshark` from
-the pcap and the key log. The captures are the primary output; the CSV can be regenerated
+The timing column is a convenience index over the captures, derived by `tshark` from the
+pcap and the key log. The captures are the primary output; the CSV can be regenerated
 from them at any time.
 
 ---
@@ -227,14 +229,18 @@ from them at any time.
 
 `make analysis` reads `raw_data/benchmark_results.csv` and writes:
 
-- `analysis_out/analysis.csv` — one row per cell × metric with `x25519_ms`,
-  `x25519mlkem768_ms` and `delta_ms` (`hybrid − classical`);
+- `analysis_out/analysis.csv` — one row per cell with `x25519_median_ms`,
+  `x25519mlkem768_median_ms` and `delta_ms` (`hybrid − classical`);
 - `analysis_out/report.md` — a Markdown report with the run metadata, the per-cell
-  deltas, and the paths of both CSVs.
+  median deltas, and the paths of both CSVs.
 
-The comparison metric is `X25519MLKEM768 − X25519` in milliseconds (signed). Only
-`status=ok` rows with non-empty timings are used; with `RUNS_PER_CASE=1` there is exactly
-one pair per cell. **No statistical test is performed.**
+The comparison metric is the **median** `tls_handshake_ms` over the successful runs of
+each algorithm in a cell, then `X25519MLKEM768 median − X25519 median` in milliseconds
+(signed). Only `status=ok` rows with non-empty timings are used; a cell with no data for
+either algorithm is reported as `missing`. **No statistical test is performed.**
+
+The comparison is fixed to `X25519` and `X25519MLKEM768`; a custom `TLSGROUPS` run still
+captures data, but cells without both groups are reported as `missing` here.
 
 The analysis runs in the existing lab image (`localhost/lab-tls-bench:latest`), so
 `make bench` must have run at least once first.
@@ -246,14 +252,13 @@ The analysis runs in the existing lab image (`localhost/lab-tls-bench:latest`), 
 - Timing measurements are extracted from the **network capture** on the client side:
   they reflect the client's point of view, including the server-egress `netem` delay and
   loss.
-- `tcp_handshake_ms` covers only SYN → SYN-ACK (half the handshake).
 - `tls_handshake_ms` covers ClientHello → server Finished (the full TLS handshake).
 - A connection may be `fail` (15 s timeout) under loss; the row is still written, with
-  empty timing fields if the pcap is absent.
+  an empty timing field if the pcap is absent.
 - The lab is built for constrained hardware; the first milliseconds of the TLS 1.3
   handshake (ServerHello/ClientHello) dominate the timings. At `delay=0` a handshake runs
-  a few milliseconds, which is close to scheduler noise on a single run. With
-  `RUNS_PER_CASE=1` the result is a single sample, not an estimate.
+  a few milliseconds, close to scheduler noise. `RUNS_PER_CASE=10` by default, so the
+  reported delta compares medians rather than a single sample.
 - `raw_data/` is not cleared between runs, so captures from earlier runs with different
   parameters remain in place.
 

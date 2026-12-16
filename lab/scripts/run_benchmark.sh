@@ -2,17 +2,17 @@
 set -Eeuo pipefail
 
 OUT=/raw_data/benchmark_results.csv
-HEADER="timestamp,run_id,algorithm,egress_delay_ms,egress_loss_pct,status,client_exit,tcp_handshake_ms,tls_handshake_ms"
+HEADER="timestamp,run_id,algorithm,egress_delay_ms,egress_loss_pct,status,client_exit,tls_handshake_ms"
 
 # Overridable from the environment; see lab/README.md. podman exec does not inherit
 # the host environment, so run.sh forwards these explicitly.
-RUNS_PER_CASE="${RUNS_PER_CASE:-1}"
-JITTER="${JITTER:-5}"
+RUNS_PER_CASE="${RUNS_PER_CASE:-10}"
+JITTER="${JITTER:-0}"
 read -r -a TLSGROUPS <<< "${TLSGROUPS:-X25519 X25519MLKEM768}"
 
-# The measurement matrix is fixed by the lab design (2 groups x 4 cells x 1 run)
-# and is deliberately not configurable. DELAY and LOSS instead select a single
-# (delay, loss) cell, measured across every algorithm.
+# The measurement matrix is fixed by the lab design (2 groups x 3 cells, N runs/cell)
+# and is deliberately not configurable. The 0 ms baseline has no packet loss.
+# DELAY and LOSS instead select a single (delay, loss) cell, measured across every algorithm.
 declare -a CELLS=()
 if [[ -n "${DELAY:-}" || -n "${LOSS:-}" ]]; then
   if [[ -z "${DELAY:-}" || -z "${LOSS:-}" ]]; then
@@ -26,11 +26,7 @@ if [[ -n "${DELAY:-}" || -n "${LOSS:-}" ]]; then
   CELLS=("${DELAY}:${LOSS}")
   echo "WARNING: single cell ${DELAY}ms/${LOSS}% -- the full matrix (0/50 ms) is ignored." >&2
 else
-  for delay in 0 50; do
-    for loss in 0 1; do
-      CELLS+=("${delay}:${loss}")
-    done
-  done
+  CELLS=("0:0" "50:0" "50:1")
 fi
 
 if ! [[ "$JITTER" =~ ^[0-9]+$ ]]; then
@@ -119,7 +115,7 @@ execute_case() {
       python3 /scripts/extract_metrics.py "$pcap" "$keylog" "$group" "$delay" "$loss" "$run" "$ts" "$rc" "$status" \
         >> "$OUT"
     else
-      printf '%s,%s,%s,%s,%s,%s,%s,,\n' \
+      printf '%s,%s,%s,%s,%s,%s,%s,\n' \
         "$ts" "$run" "$group" "$delay" "$loss" "$status" "$rc" >> "$OUT"
     fi
   done
