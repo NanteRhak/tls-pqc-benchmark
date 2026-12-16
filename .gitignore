@@ -5,3 +5,5 @@ lab/certs/*.srl
 lab/scripts/**/__pycache__/
 lab/analysis_out/
 lab/diagrams/
+.claude
+.opencode
