@@ -20,7 +20,8 @@ COMPOSE=(podman-compose)
 podman rm -f tls_server tls_client 2>/dev/null || true
 podman network rm -f bench_net lab_bench_net 2>/dev/null || true
 
-mkdir -p raw_data certs
+mkdir -p raw_data/control certs
+rm -f raw_data/control/*
 ./certs/setup_certs.sh
 
 # Build once; the image is only rebuilt when it is absent.
@@ -51,7 +52,7 @@ META="$ROOT/raw_data/run_meta.txt"
 
 # podman exec does not inherit the host environment: forward overrides explicitly.
 EXEC_ENV=()
-for var in DELAY LOSS RUNS_PER_CASE TLSGROUPS; do
+for var in DELAY LOSS RUNS_PER_CASE TLSGROUPS JITTER; do
   if [[ -n "${!var:-}" ]]; then
     EXEC_ENV+=(-e "$var=${!var}")
   fi

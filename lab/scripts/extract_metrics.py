@@ -12,9 +12,8 @@ if len(sys.argv) != 10:
 pcap, keylog, group, delay, loss, run_id, timestamp, client_rc, status = sys.argv[1:]
 
 fields = [
-    "frame.time_epoch", "ip.src", "ip.dst", "tcp.stream",
-    "tcp.flags.syn", "tcp.flags.ack", "tcp.len",
-    "tls.handshake.type", "http.request", "http.response.code"
+    "frame.time_epoch", "ip.src", "ip.dst",
+    "tcp.flags.syn", "tcp.flags.ack", "tls.handshake.type",
 ]
 cmd = ["tshark", "-r", pcap, "-T", "fields",
        "-E", f"separator={chr(9)}", "-E", "occurrence=a"]
@@ -55,24 +54,15 @@ def time_of(predicate):
             return float(row["frame.time_epoch"])
     return None
 
-def f(row, key):
-    try:
-        return float(row[key])
-    except (KeyError, TypeError, ValueError):
-        return None
-
 syn = time_of(lambda r: r["ip.src"] == client and truthy(r["tcp.flags.syn"]) and not truthy(r["tcp.flags.ack"]))
 synack = time_of(lambda r: r["ip.src"] == server and truthy(r["tcp.flags.syn"]) and truthy(r["tcp.flags.ack"]))
 client_hello = time_of(lambda r: r["ip.src"] == client and "1" in r["tls.handshake.type"].split(","))
 finished = time_of(lambda r: r["ip.src"] == server and "20" in r["tls.handshake.type"].split(","))
-request = time_of(lambda r: r["ip.src"] == client and f(r, "tcp.len") > 0 and r["tls.handshake.type"] == "")
-response = time_of(lambda r: r["ip.src"] == server and f(r, "tcp.len") > 0 and r["tls.handshake.type"] == "")
 
 def ms(a, b):
     return "" if a is None or b is None else f"{(b-a)*1000:.3f}"
 
 out = [timestamp, run_id, group, delay, loss, status, client_rc,
-       ms(syn, synack), ms(client_hello, finished), ms(finished, request),
-       ms(request, response), ms(syn, response)]
+       ms(syn, synack), ms(client_hello, finished)]
 writer = csv.writer(sys.stdout, lineterminator="\n")
 writer.writerow(out)

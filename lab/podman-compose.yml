@@ -3,20 +3,16 @@ services:
     build: .
     image: localhost/lab-tls-bench:latest
     container_name: tls_server
+    cap_add:
+      - NET_ADMIN
     volumes:
       - ./certs:/certs:ro,z
+      - ./raw_data/control:/control:z
       - ./scripts:/scripts:ro,z
     networks:
       bench_net:
         ipv4_address: 172.28.0.2
-    command: >-
-      openssl s_server
-      -cert /certs/server.crt
-      -key /certs/server.key
-      -accept 4433
-      -www
-      -quiet
-      -tls1_3
+    command: /scripts/run_server.sh
 
   tls_client:
     build: .
@@ -25,7 +21,6 @@ services:
     depends_on:
       - tls_server
     cap_add:
-      - NET_ADMIN
       - NET_RAW
     volumes:
       - ./certs:/certs:ro,z
