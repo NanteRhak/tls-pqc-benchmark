@@ -43,20 +43,18 @@ conditions the captures were taken under — see §5.
 
 ## 2. Architecture
 
-```
-                    Host (rootless Podman OK)
-+-----------------------------------------------------------+
-|  Podman network "bench_net"  (172.28.0.0/16, bridge)      |
-|                                                            |
-|  +-----------------------+     +-------------------------+ |
-|  |  tls_server           |     |  tls_client             | |
-|  |  172.28.0.2           |     |  172.28.0.3             | |
-|  |  openssl s_server     |<----|  tcpdump                | |
-|  |  TLS 1.3 :4433        |     |  openssl s_client       | |
-|  |  -www + tc netem      |     |  extract_metrics.py     | |
-|  +-----------------------+     |  tshark (offline)       | |
-|                                +-------------------------+ |
-+-----------------------------------------------------------+
+```mermaid
+flowchart TB
+  subgraph HOST["Host (rootless Podman OK)"]
+    subgraph NET["Podman network bench_net (172.28.0.0/16, bridge)"]
+      S["tls_server<br/>172.28.0.2<br/>openssl s_server<br/>TLS 1.3 :4433<br/>-www + tc netem"]
+      C["tls_client<br/>172.28.0.3<br/>tcpdump<br/>openssl s_client<br/>extract_metrics.py<br/>tshark (offline)"]
+      S <-->|TLS 1.3 handshake| C
+    end
+    CTRL["raw_data/control/<br/>netem → applied"]
+    C -. writes cell .-> CTRL
+    CTRL -. applies netem .-> S
+  end
 ```
 
 - **Latency, loss and jitter** are applied on the server's `eth0` (`tc netem`, egress
@@ -302,3 +300,62 @@ rm -rf raw_data analysis_out
 
 The Ed25519 keys in `certs/` are regenerated on demand via `./certs/setup_certs.sh`;
 they must not be used outside the lab.
+
+---
+
+## 11. Diagrams
+
+Mermaid versions of the figures documented in `memoire/annexes.md` (A.01, A.02, F.01,
+G.01). A.01 is the same topology as §2 and is not repeated here.
+
+### Sequence of a measured connection (A.02)
+
+```mermaid
+sequenceDiagram
+  participant C as tls_client
+  participant S as tls_server
+  C->>S: écrit control/netem : "50 1 0"
+  S-->>C: acquitte control/applied : "50 1 0"
+  Note over C: tcpdump démarre (eth0)
+  C->>S: openssl s_client -groups G
+  C->>S: ClientHello (X25519 [+ ML-KEM])
+  S-->>C: ServerHello (X25519 [+ ML-KEM]) [netem]
+  S-->>C: Finished (serveur) [netem]
+  Note over C: tcpdump s'arrête
+  Note over C: tshark hors ligne : ClientHello → Finished
+  Note over C: une ligne CSV (8 colonnes)
+```
+
+### Execution chain (F.01)
+
+```mermaid
+flowchart TB
+  A[make bench] --> B[run.sh]
+  B --> B1[vérifie podman + podman-compose]
+  B1 --> B2[nettoie conteneurs et réseau]
+  B2 --> B3[génère les certificats si absents]
+  B3 --> B4[construit l'image si absente]
+  B4 --> B5[podman-compose up -d --no-build]
+  B5 --> B6[attend 172.28.0.2:4433]
+  B6 --> B7[écrit raw_data/run_meta.txt]
+  B7 --> C[run_benchmark.sh dans tls_client]
+  C --> C1["3 cellules × 2 groupes × 10 runs = 60"]
+  C1 --> D[raw_data/benchmark_results.csv + pcap/ + keylog/ + client_err/]
+  D --> E[make analysis]
+  E --> F[run_analysis.sh → podman run … analyze.py]
+  F --> G[analysis_out/analysis.csv + analysis_out/report.md]
+```
+
+### Troubleshooting decision tree (G.01)
+
+```mermaid
+flowchart TD
+  A[Un run est suspect] --> B{status=fail ?}
+  B -- oui --> B1[lire client_err/*.err<br/>timeout 15 s ? perte ? netem ?]
+  B -- non --> C{status=ok mais tls_handshake_ms vide ?}
+  C -- oui --> C1[capture perdue<br/>lire client_err/*.err<br/>vérifier tcpdump et le pcap]
+  C -- non --> D{temps aberrant ?}
+  D -- oui --> D1[retransmission TCP probable<br/>conserver : le protocole n'écarte pas les valeurs atypiques]
+  D -- non --> E{aucune donnée du tout ?}
+  E -- oui --> E1[serveur indisponible ?<br/>sous-réseau en conflit ?<br/>image absente ?]
+```
